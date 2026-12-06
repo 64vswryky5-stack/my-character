@@ -1,0 +1,1957 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>うちの子サロン｜オリジナルキャラクター紹介</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --ink2:#4d4d4d; --muted:#7a7a7a;
+    --cream:#f5f5f5; --cream2:#e6e6e6; --paper:#fafafa;
+    --brown:#111111; --brown2:#1c1c1c; --black:#0a0a0a;
+    --red:#111111; --red2:#3a3a3a; --gold:#a8a8a8; --gold2:#e0e0e0;
+    --line:rgba(255,255,255,.45); --shadow:0 18px 38px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--cream); overflow-x:hidden;
+    font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+    background:
+      radial-gradient(circle at 85% -5%, rgba(190,190,190,.5), transparent 26rem),
+      radial-gradient(circle at 0% 38%, rgba(255,255,255,.18), transparent 24rem),
+      repeating-linear-gradient(45deg, rgba(255,255,255,.045) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,.045) 0 1px, transparent 1px 34px),
+      linear-gradient(180deg,#161616,#0a0a0a 55%,#121212);
+  }
+  a{color:inherit}
+  button,input{font:inherit}
+  .latin{letter-spacing:.34em;text-transform:uppercase}
+  .gold{color:var(--gold2)}
+  .hand{font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive}
+
+  /* 白黒のリボン風の飾り（紙を留めた感じ） */
+  .tape{position:relative}
+  .tape::before{
+    content:""; position:absolute; z-index:4; width:104px; height:26px;
+    left:50%; top:-13px; transform:translateX(-50%) rotate(-3deg);
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 6px,transparent 6px 12px),linear-gradient(180deg,var(--red2),var(--red));
+    box-shadow:0 3px 7px rgba(0,0,0,.4); pointer-events:none;
+  }
+  .tape-mint::before{background:repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 6px,transparent 6px 12px),linear-gradient(180deg,#555555,#333333)}
+  .tape-sky::before{background:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 6px,transparent 6px 12px),linear-gradient(180deg,var(--gold2),var(--gold))}
+
+  /* ===== 入口：寝ているキャラを起こす =====
+     夜のサロンのアーチ窓と、手紙のような紙カードの入口です。 */
+  #gate{
+    position:fixed; inset:0; z-index:50; display:grid; place-items:center;
+    padding:30px 18px; overflow:auto;
+    background:
+      radial-gradient(circle at 82% 8%, rgba(190,190,190,.55), transparent 24rem),
+      radial-gradient(circle at 8% 92%, rgba(255,255,255,.22), transparent 26rem),
+      repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,.05) 0 1px, transparent 1px 34px),
+      linear-gradient(165deg,#1f1f1f,#0a0a0a 70%);
+    transition:opacity .8s ease, visibility .8s;
+  }
+  #gate.hide{opacity:0;visibility:hidden;pointer-events:none}
+  .gate-inner{
+    width:min(1040px,100%); display:grid; align-items:center;
+    grid-template-columns:minmax(260px,.85fr) minmax(320px,1.15fr);
+    gap:clamp(30px,6vw,70px); text-align:left;
+  }
+  .gate-copy{
+    position:relative; color:var(--ink); padding:clamp(24px,4vw,40px);
+    transform:rotate(-1.4deg); box-shadow:var(--shadow);
+    background:
+      radial-gradient(circle at 92% 8%, rgba(255,255,255,.35), transparent 9rem),
+      linear-gradient(180deg,var(--paper),var(--cream2));
+    clip-path:polygon(1% 2%,98% 0,100% 97%,97% 100%,2% 99%,0 96%);
+  }
+  .gate-kicker{
+    display:inline-block; margin:0 0 18px; padding:5px 12px;
+    background:var(--red); color:var(--cream); font-size:.78rem; letter-spacing:.3em;
+    transform:rotate(-1deg);
+  }
+  .gate-title{
+    margin:0; font-size:clamp(2rem,5vw,3.4rem); font-weight:500;
+    line-height:1.55; letter-spacing:.05em; color:var(--brown);
+  }
+  .gate-lead{margin:20px 0 0; color:var(--ink2); line-height:2.05}
+  .gate-hint{margin:22px 0 0; color:var(--muted); font-size:.8rem; line-height:1.8}
+  .gate-note{
+    margin:16px 0 0; color:var(--red); font-size:1.15rem; transform:rotate(-2deg);
+    font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive;
+  }
+  .wake-stage{
+    position:relative; display:block; width:100%; padding:0; border:0;
+    background:none; color:inherit; cursor:pointer; text-align:center;
+  }
+  .wake-stage:focus-visible{outline:2px dashed var(--gold); outline-offset:8px}
+  /* アーチ型の夜窓（写真フレームにはしません） */
+  .arch{
+    position:relative; display:block; overflow:hidden; aspect-ratio:1/1.02;
+    border:3px solid var(--gold); outline:1px solid rgba(255,255,255,.5); outline-offset:7px;
+    border-radius:999px 999px 10px 10px;
+    transform:rotate(1.2deg);
+    background:
+      radial-gradient(circle at 24% 18%, rgba(245,245,245,.95) 0 2px, transparent 3px),
+      radial-gradient(circle at 68% 12%, rgba(245,245,245,.9) 0 2px, transparent 3px),
+      radial-gradient(circle at 84% 30%, rgba(245,245,245,.8) 0 2px, transparent 3px),
+      radial-gradient(circle at 50% 4%, rgba(224,224,224,.5), transparent 46%),
+      linear-gradient(180deg,#262626,#111111 72%);
+    box-shadow:0 26px 48px rgba(0,0,0,.55);
+  }
+  .arch::before{
+    content:""; position:absolute; left:8%; right:8%; bottom:10%; height:1px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent); opacity:.75;
+  }
+  .arch::after{
+    content:""; position:absolute; left:16%; right:10%; bottom:4%; height:30px;
+    border-radius:50%; background:rgba(0,0,0,.5); filter:blur(8px);
+  }
+  .arch img.gate-art{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.38}
+  /* ソファなどは置かず、窓の中はキャラだけが目立つ入口にしています */
+
+  /* ===== 入口キャラの置き場所（寝ている絵／起きた絵） =====
+     あとから自分のイラストに変えられます。images フォルダに
+       ・寝ている絵 → chibi-sleeping.png
+       ・起きた絵   → chibi-awake.png
+     という名前で入れてください。背景が透明なPNGがおすすめです。
+     2枚とも同じ大きさのキャンバスにすると、切り替わりが自然です。
+     画像がまだ無い間は、目を閉じた／開いた仮の顔が表示されます。 */
+  .sleep-slot{
+    position:absolute; left:50%; bottom:10%; z-index:3;
+    width:74%; aspect-ratio:1.22/1; display:grid; place-items:center;
+    transform:translateX(-50%);
+  }
+  .char-placeholder{
+    position:absolute; inset:0; display:grid; place-items:center; align-content:center;
+    gap:2px; padding:10px;
+    border:1.5px dashed rgba(255,255,255,.85);
+    border-radius:48% 48% 20px 20px / 42% 42% 20px 20px;
+    background:rgba(250,250,250,.9); color:var(--brown);
+    font-size:.8rem; line-height:1.65; text-align:center;
+    transition:opacity .45s ease, transform .45s ease;
+  }
+  .char-placeholder svg{width:52%; max-width:170px; height:auto}
+  .sleep-slot img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
+    filter:drop-shadow(0 12px 16px rgba(0,0,0,.5));
+    transition:opacity .45s ease, transform .45s ease;
+  }
+  .awake-placeholder,.sleep-slot img.awake-img{opacity:0; transform:scale(.94) translateY(8px)}
+  #gate.waking .sleep-placeholder,#gate.waking .sleep-slot img.sleep-img{opacity:0}
+  #gate.waking .awake-placeholder,#gate.waking .sleep-slot img.awake-img{
+    opacity:1; transform:scale(1) translateY(0);
+  }
+  #gate.waking .sleep-slot{animation:wake-stretch .65s ease}
+  @keyframes wake-stretch{
+    0%{transform:translateX(-50%) translateY(0)}
+    45%{transform:translateX(-50%) translateY(-14px) scale(1.03)}
+    100%{transform:translateX(-50%) translateY(0)}
+  }
+  .zzz{
+    position:absolute; right:15%; top:14%; z-index:4; color:var(--gold2);
+    font-size:1.5rem; letter-spacing:.18em; pointer-events:none;
+    animation:zzz-float 2.4s ease-in-out infinite; transition:opacity .3s ease;
+  }
+  .zzz small{font-size:.95rem; opacity:.75}
+  @keyframes zzz-float{0%,100%{transform:translateY(0);opacity:.65}50%{transform:translateY(-10px);opacity:1}}
+  #gate.waking .zzz{opacity:0; animation:none}
+  /* 起きたときの「おはよう！」は、スタンプ風の四角い表示です */
+  .wake-speech{
+    position:absolute; left:7%; top:24%; z-index:4;
+    padding:8px 16px; border:2px solid var(--red2); border-radius:3px;
+    background:rgba(250,250,250,.95); color:var(--red);
+    font-weight:700; letter-spacing:.14em; white-space:nowrap;
+    transform:rotate(-6deg) scale(.94); opacity:0;
+    transition:opacity .35s ease .25s, transform .35s ease .25s;
+  }
+  #gate.waking .wake-speech{opacity:1; transform:rotate(-6deg) scale(1)}
+  /* キャラのすぐそばに出る「タップ」の表示。
+     吹き出し（チャット風）にはせず、真鍮の名札のような四角いラベルにしています */
+  .tap-label{
+    position:absolute; right:6%; top:34%; z-index:5;
+    padding:9px 16px 9px 14px; border:1.5px solid var(--gold); border-radius:3px;
+    background:linear-gradient(180deg,var(--paper),var(--cream2)); color:var(--brown);
+    font-size:1rem; font-weight:700; letter-spacing:.22em; white-space:nowrap;
+    box-shadow:4px 4px 0 rgba(0,0,0,.75);
+    transform:rotate(2deg);
+    animation:tap-pulse 1.8s ease-in-out infinite; transition:opacity .3s ease;
+  }
+  .tap-label::before{content:"☞"; margin-right:8px; color:var(--red); letter-spacing:0}
+  @keyframes tap-pulse{
+    0%,100%{box-shadow:4px 4px 0 rgba(0,0,0,.75)}
+    50%{box-shadow:4px 4px 0 rgba(0,0,0,.75), 0 0 0 6px rgba(255,255,255,.35)}
+  }
+  .tap-cta{
+    display:inline-flex; align-items:center; gap:10px; margin-top:26px;
+    padding:12px 22px; border:1.5px solid var(--gold); border-radius:3px;
+    background:linear-gradient(180deg,var(--red2),var(--red)); color:var(--cream);
+    font-size:1rem; letter-spacing:.08em;
+    box-shadow:5px 5px 0 rgba(0,0,0,.45);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .wake-stage:hover .tap-cta,.wake-stage:focus-visible .tap-cta{
+    transform:translate(-2px,-2px); box-shadow:7px 7px 0 rgba(0,0,0,.5);
+  }
+  .tap-word{
+    padding:4px 11px; border-radius:2px; background:var(--gold2);
+    color:var(--brown); font-weight:700; letter-spacing:.14em;
+  }
+  #gate.waking .tap-label{opacity:0;animation:none}
+  @media(max-width:760px){
+    .gate-inner{grid-template-columns:1fr; gap:30px}
+    .wake-stage{width:min(560px,100%); margin:0 auto}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .tap-label,.zzz{animation:none}
+    #gate.waking .sleep-slot{animation:none}
+  }
+
+  /* ===== 本編 ===== */
+  main{width:min(1120px,100%);margin:0 auto;padding:0 20px 76px;position:relative}
+  header{
+    position:relative; margin-top:38px; padding:52px 24px 34px; text-align:center;
+    color:var(--cream); transform:rotate(-.5deg);
+    background:
+      radial-gradient(circle at 50% -20%, rgba(190,190,190,.55), transparent 60%),
+      linear-gradient(180deg,#1c1c1c,#111111);
+    border:1px solid var(--gold); outline:1px solid rgba(255,255,255,.4); outline-offset:-9px;
+    box-shadow:var(--shadow);
+  }
+  header .latin{color:var(--gold2)}
+  header h1{
+    margin:10px 0 0; font-size:clamp(2.1rem,8vw,4.2rem); font-weight:500;
+    letter-spacing:.2em; text-indent:.2em; color:var(--cream);
+  }
+  header p{color:#d9d9d9;line-height:2}
+  .header-hand{
+    margin:6px 0 0; color:var(--gold2); font-size:1.25rem; transform:rotate(-2deg);
+    font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive;
+  }
+  nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:24px;font-size:.88rem}
+  nav a{
+    text-decoration:none; padding:8px 16px; color:var(--cream);
+    background:linear-gradient(180deg,#2e2e2e,#1f1f1f);
+    border:1px solid var(--line); letter-spacing:.1em;
+    transition:transform .2s ease, background .2s ease;
+  }
+  nav a:nth-child(2){background:linear-gradient(180deg,var(--red2),var(--red)); transform:rotate(1deg)}
+  nav a:nth-child(3){transform:rotate(-1deg)}
+  nav a:hover{transform:translateY(-3px) rotate(0); background:#2e2e2e}
+  section{padding:58px 0 8px;position:relative}
+  .section-kicker{
+    display:inline-block; padding:4px 12px; background:#fff; color:#111;
+    border:1px solid #fff;
+    font-size:.72rem; letter-spacing:.34em; text-transform:uppercase; transform:rotate(-1deg);
+  }
+  h2{margin:14px 0 8px;font-size:clamp(1.8rem,5vw,2.6rem);font-weight:500;letter-spacing:.12em;color:var(--cream)}
+  .section-lead{color:#d9d9d9;line-height:1.95;margin:0 0 28px;max-width:44rem}
+  .search{
+    width:min(420px,100%); padding:12px 14px; color:var(--cream);
+    background:rgba(10,10,10,.75); border:1.5px solid var(--line); border-radius:2px; outline:none;
+    box-shadow:4px 4px 0 rgba(0,0,0,.4);
+  }
+  .search::placeholder{color:#a6a6a6}
+  .search:focus{border-color:var(--gold)}
+
+  /* キャラ一覧をまとめて見渡す場所：シャボン玉みたいに浮かぶ円形の一覧。
+     CHARACTERS に子を増やすと、ここにも自動で増えます。 */
+  .overview{
+    position:relative; margin:0 0 30px; padding:26px 22px 22px; color:#fff;
+    background:
+      radial-gradient(circle at 8% 12%, rgba(255,255,255,.16), transparent 12rem),
+      radial-gradient(circle at 94% 88%, rgba(255,255,255,.12), transparent 11rem),
+      repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 1px, transparent 1px 30px),
+      linear-gradient(180deg,#1a1a1a,#050505);
+    border:1px solid rgba(255,255,255,.55);
+    outline:1px solid rgba(255,255,255,.18); outline-offset:-9px;
+    box-shadow:var(--shadow); transform:rotate(.4deg);
+  }
+  .overview-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    gap:16px; flex-wrap:wrap; margin-bottom:18px;
+    padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.35);
+  }
+  .overview-head strong{font-size:1.08rem;font-weight:500;letter-spacing:.12em;color:#fff}
+  .overview-count{
+    color:#111; font-size:.86rem; letter-spacing:.06em;
+    background:#fff; padding:4px 12px; transform:rotate(1deg);
+  }
+  .overview-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr));
+    gap:28px 16px; padding:16px 4px 10px;
+  }
+  .overview-item{
+    padding:6px 2px 4px; border:0; background:none;
+    color:#fff; text-align:center; cursor:pointer;
+    transition:transform .2s ease;
+  }
+  .overview-item:hover{transform:translateY(-3px)}
+  .overview-item:focus-visible{outline:2px dashed #fff; outline-offset:4px}
+  /* 円形の画像をシャボン玉みたいにし、それぞれ違う速さ・タイミングで漂わせます */
+  .overview-item .mini{
+    position:relative; overflow:hidden; aspect-ratio:1; display:grid; place-items:center;
+    width:min(108px,100%); margin:0 auto 10px; color:#fff; font-size:1.6rem;
+    border-radius:50%;
+    border:1.5px solid rgba(255,255,255,.85);
+    background:
+      radial-gradient(circle at 32% 24%, rgba(255,255,255,.55), transparent 42%),
+      radial-gradient(circle at 74% 84%, rgba(255,255,255,.28), transparent 46%),
+      linear-gradient(145deg, rgba(255,255,255,.34), rgba(255,255,255,.08) 55%, rgba(255,255,255,.22));
+    box-shadow:
+      inset 0 0 18px rgba(255,255,255,.35),
+      inset -10px -12px 22px rgba(255,255,255,.14),
+      0 14px 24px rgba(0,0,0,.45);
+    animation:bubble-float var(--bubble-duration,5.4s) ease-in-out var(--bubble-delay,0s) infinite;
+    will-change:transform;
+  }
+  .overview-item .mini::before{
+    content:""; position:absolute; z-index:2; left:17%; top:11%;
+    width:36%; height:18%; border-radius:50%;
+    background:rgba(255,255,255,.65); filter:blur(2px);
+    transform:rotate(-24deg); pointer-events:none;
+  }
+  .overview-item .mini::after{
+    content:""; position:absolute; z-index:2; right:16%; bottom:13%;
+    width:9%; height:9%; border-radius:50%;
+    background:rgba(255,255,255,.55); filter:blur(1px); pointer-events:none;
+  }
+  .overview-item:nth-child(3n+1){--bubble-duration:5.2s;--bubble-delay:-.6s}
+  .overview-item:nth-child(3n+2){--bubble-duration:6.4s;--bubble-delay:-2.1s}
+  .overview-item:nth-child(3n){--bubble-duration:4.6s;--bubble-delay:-1.3s}
+  .overview-item:nth-child(4n) .mini{width:min(96px,100%)}
+  .overview-item:nth-child(5n+2) .mini{width:min(114px,100%)}
+  @keyframes bubble-float{
+    0%,100%{transform:translate(0,0)}
+    50%{transform:translate(2px,-10px)}
+  }
+  .overview-item .mini img{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; border-radius:50%;
+  }
+  .overview-item small{
+    display:inline-block; padding:1px 8px; background:#fff;
+    color:#111; font-size:.68rem; letter-spacing:.16em;
+  }
+  .overview-item span.name{
+    display:block; margin-top:6px; font-size:.95rem; line-height:1.45;
+    color:#fff; text-shadow:0 2px 8px rgba(0,0,0,.8);
+  }
+  .overview-item.empty{cursor:default;opacity:.85}
+  .overview-item.empty:hover{transform:none}
+  .overview-item.empty .mini{
+    border-style:dashed; border-color:rgba(255,255,255,.6); color:#d9d9d9;
+    background:
+      radial-gradient(circle at 32% 24%, rgba(255,255,255,.4), transparent 42%),
+      linear-gradient(145deg, rgba(255,255,255,.2), rgba(255,255,255,.04) 55%, rgba(255,255,255,.14));
+  }
+
+  /* キャラカード：アーチ型の肖像カード */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:26px;margin-top:28px}
+  .card{
+    position:relative; text-align:left; color:var(--cream);
+    background:linear-gradient(180deg,#1c1c1c,#111111);
+    border:1px solid var(--line); padding:16px 16px 22px; cursor:pointer;
+    box-shadow:var(--shadow); transition:transform .25s ease;
+  }
+  .card:nth-child(odd){transform:rotate(-1.3deg)}
+  .card:nth-child(even){transform:rotate(1.2deg) translateY(8px)}
+  .card:hover{transform:rotate(0) translateY(-5px)}
+  .card::before{
+    content:""; position:absolute; z-index:4; width:92px; height:24px;
+    left:50%; top:-12px; transform:translateX(-50%) rotate(-3deg);
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 6px,transparent 6px 12px),linear-gradient(180deg,var(--red2),var(--red));
+    pointer-events:none;
+  }
+  .card:nth-child(even)::before{
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 6px,transparent 6px 12px),linear-gradient(180deg,var(--gold2),var(--gold));
+    transform:translateX(-50%) rotate(3deg);
+  }
+  .portrait{
+    aspect-ratio:4/5; display:grid; place-items:center; overflow:hidden; position:relative;
+    color:var(--gold2); font-size:3rem;
+    border:2px solid var(--gold); border-radius:999px 999px 8px 8px;
+    background:
+      radial-gradient(circle at 50% 16%, rgba(245,245,245,.5), transparent 52%),
+      linear-gradient(165deg,#2b2b2b,#111111 78%);
+  }
+  .portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .card small{
+    display:inline-block; margin-top:14px; padding:2px 10px;
+    background:#fff; color:#111; letter-spacing:.22em; font-size:.72rem;
+  }
+  .card h3{margin:8px 0 6px;font-size:1.45rem;font-weight:500;color:var(--cream)}
+  .card p{margin:0;color:#d9d9d9;line-height:1.75;font-size:.92rem}
+  .empty{cursor:default;opacity:.86}
+  .empty:hover{transform:rotate(1.2deg) translateY(8px)}
+  .empty .portrait{background:repeating-linear-gradient(45deg,#1f1f1f 0 10px,#161616 10px 20px);color:var(--muted)}
+
+  /* プロフィール詳細：アーチ肖像＋台帳のような表 */
+  .detail{
+    display:none; position:relative; margin-top:36px; padding:clamp(22px,4vw,40px);
+    color:var(--ink); box-shadow:var(--shadow); transform:rotate(-.4deg);
+    background:
+      radial-gradient(circle at 96% 4%, rgba(255,255,255,.4), transparent 11rem),
+      linear-gradient(180deg,var(--paper),var(--cream2));
+    clip-path:polygon(.5% 1.2%,99.2% 0,100% 98.4%,98.6% 100%,1% 99.5%,0 97%);
+  }
+  .detail.open{display:grid;grid-template-columns:minmax(230px,380px) 1fr;gap:36px}
+  .detail .portrait-frame{
+    position:relative; padding:10px; align-self:start; transform:rotate(-1.6deg);
+    background:linear-gradient(180deg,#2e2e2e,#161616);
+    border:1px solid var(--gold); box-shadow:0 16px 34px rgba(0,0,0,.4);
+  }
+  .detail .portrait{aspect-ratio:4/5}
+  .detail h3{margin:6px 0 12px;font-size:2.1rem;font-weight:500;color:var(--brown)}
+  .detail .no-label{
+    display:inline-block; padding:3px 12px; background:var(--red); color:var(--cream);
+    font-size:.74rem; letter-spacing:.26em; transform:rotate(-1deg);
+  }
+  .profile{display:grid;grid-template-columns:8rem 1fr;gap:0;line-height:1.8;margin-top:18px}
+  .profile dt,.profile dd{padding:11px 4px;border-bottom:1px dashed rgba(0,0,0,.4)}
+  .profile dt{color:var(--red);letter-spacing:.08em}
+  .profile dd{margin:0;color:var(--ink2)}
+  .close{
+    float:right; background:var(--paper); border:1.5px solid var(--brown); color:var(--brown);
+    padding:7px 14px; cursor:pointer; box-shadow:3px 3px 0 rgba(0,0,0,.55);
+  }
+  .close:hover{transform:translate(-1px,-1px)}
+
+  /* イラスト展示：たくさんのシャボン玉と、中央で浮かぶ等身イラスト。
+     泡の画像は、下の方の EXHIBITION で入れ替え・追加できます。 */
+  .exhibition-stage{
+    position:relative; min-height:680px; overflow:hidden; isolation:isolate;
+    border:1px solid rgba(255,255,255,.6);
+    outline:1px solid rgba(255,255,255,.18); outline-offset:-10px;
+    box-shadow:var(--shadow); transform:rotate(-.3deg);
+    background:
+      radial-gradient(circle at 14% 16%, rgba(255,255,255,.2), transparent 11rem),
+      radial-gradient(circle at 88% 22%, rgba(255,255,255,.14), transparent 10rem),
+      radial-gradient(circle at 76% 88%, rgba(255,255,255,.16), transparent 12rem),
+      radial-gradient(circle at 50% 52%, rgba(255,255,255,.13), transparent 17rem),
+      repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 1px, transparent 1px 32px),
+      linear-gradient(180deg,#1b1b1b,#050505 72%,#141414);
+  }
+  .exhibition-stage::before,.exhibition-stage::after{
+    content:""; position:absolute; z-index:0; border-radius:50%;
+    border:1px solid rgba(255,255,255,.28); pointer-events:none;
+  }
+  .exhibition-stage::before{width:230px;height:230px;left:-72px;bottom:-86px}
+  .exhibition-stage::after{width:170px;height:170px;right:-48px;top:-58px}
+  .exhibition-label{
+    position:absolute; z-index:5; padding:4px 12px; background:#fff; color:#111;
+    font-size:.68rem; letter-spacing:.3em; text-transform:uppercase;
+    transform:rotate(-3deg); pointer-events:none;
+  }
+  .exhibition-label.left{left:22px;top:24px}
+  .exhibition-label.right{right:22px;bottom:24px;transform:rotate(2deg)}
+  #exhibitionBubbles{position:absolute; inset:0; z-index:2}
+  .exhibition-bubble{
+    position:absolute; margin:0; width:min(var(--bubble-size,96px),25vw);
+    aspect-ratio:1; transform:translate(-50%,-50%);
+  }
+  .exhibition-bubble-inner{
+    position:relative; display:grid; place-items:center; width:100%; height:100%;
+    overflow:hidden; border-radius:50%; color:#fff; font-size:1.35rem;
+    border:1.5px solid rgba(255,255,255,.88);
+    background:
+      radial-gradient(circle at 31% 23%, rgba(255,255,255,.58), transparent 42%),
+      radial-gradient(circle at 76% 84%, rgba(255,255,255,.3), transparent 46%),
+      linear-gradient(145deg, rgba(255,255,255,.36), rgba(255,255,255,.08) 55%, rgba(255,255,255,.24));
+    box-shadow:
+      inset 0 0 20px rgba(255,255,255,.36),
+      inset -11px -13px 24px rgba(255,255,255,.15),
+      0 16px 28px rgba(0,0,0,.48);
+    animation:exhibition-float var(--bubble-duration,5.6s) ease-in-out var(--bubble-delay,0s) infinite;
+    will-change:transform;
+  }
+  .exhibition-bubble-inner::before{
+    content:""; position:absolute; z-index:2; left:17%; top:10%;
+    width:37%; height:18%; border-radius:50%; background:rgba(255,255,255,.68);
+    filter:blur(2px); transform:rotate(-24deg); pointer-events:none;
+  }
+  .exhibition-bubble-inner::after{
+    content:""; position:absolute; z-index:2; right:15%; bottom:12%;
+    width:9%; height:9%; border-radius:50%; background:rgba(255,255,255,.58);
+    filter:blur(1px); pointer-events:none;
+  }
+  .exhibition-bubble img{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; border-radius:50%;
+  }
+  .exhibition-bubble figcaption{
+    position:absolute; width:1px; height:1px; overflow:hidden;
+    clip:rect(0 0 0 0); white-space:nowrap;
+  }
+  @keyframes exhibition-float{
+    0%,100%{transform:translate(0,0)}
+    50%{transform:translate(var(--bubble-drift,4px),-13px)}
+  }
+  .exhibition-center{
+    position:absolute; z-index:4; left:50%; top:50%; margin:0;
+    width:min(300px,43vw); text-align:center; pointer-events:none;
+    transform:translate(-50%,-50%);
+    animation:exhibition-center-float 6.2s ease-in-out infinite;
+    will-change:transform;
+  }
+  @keyframes exhibition-center-float{
+    0%,100%{transform:translate(-50%,-50%)}
+    50%{transform:translate(-50%,calc(-50% - 14px))}
+  }
+  .exhibition-center-art{
+    position:relative; display:grid; place-items:center; aspect-ratio:3/5;
+    overflow:hidden; color:#fff;
+    border:1.5px dashed rgba(255,255,255,.72); border-radius:999px 999px 18px 18px;
+    background:
+      radial-gradient(circle at 50% 18%, rgba(255,255,255,.34), transparent 52%),
+      linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04));
+    box-shadow:0 26px 48px rgba(0,0,0,.52), inset 0 0 34px rgba(255,255,255,.14);
+  }
+  .exhibition-center-art img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
+    filter:drop-shadow(0 18px 22px rgba(0,0,0,.55));
+  }
+  .exhibition-center-placeholder{
+    padding:24px; font-size:.9rem; line-height:1.9; letter-spacing:.08em;
+  }
+  .exhibition-center-placeholder::before{
+    content:"✦"; display:block; margin-bottom:12px; font-size:2.4rem;
+  }
+  .exhibition-center figcaption{
+    display:inline-block; margin-top:14px; padding:4px 14px;
+    background:#fff; color:#111; font-size:.82rem; letter-spacing:.12em;
+    transform:rotate(-1.5deg); box-shadow:4px 4px 0 rgba(0,0,0,.45);
+  }
+  .exhibition-note{margin:18px 4px 0;color:#cfcfcf;font-size:.86rem;line-height:1.85}
+
+  /* zeta作品紹介：白黒の中で、写真と紙片を重ねたコラージュ風にします */
+  .zeta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:34px}
+  .zeta-card{
+    position:relative; padding:clamp(20px,4vw,34px); color:var(--ink);
+    transform:rotate(-.7deg); box-shadow:var(--shadow);
+    background:
+      radial-gradient(circle at 96% 4%, rgba(0,0,0,.08), transparent 10rem),
+      repeating-linear-gradient(0deg, transparent 0 31px, rgba(0,0,0,.055) 31px 32px),
+      linear-gradient(180deg,var(--paper),var(--cream2));
+    clip-path:polygon(.6% 1.4%,98.8% 0,100% 98.2%,97.8% 100%,1.4% 99.4%,0 96.8%);
+  }
+  .zeta-card:nth-child(even){transform:rotate(.8deg) translateY(10px)}
+  .zeta-card::before{
+    content:""; position:absolute; z-index:4; width:112px; height:27px;
+    left:34px; top:-12px; transform:rotate(-5deg);
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 6px,transparent 6px 12px),linear-gradient(180deg,#3a3a3a,#111);
+    box-shadow:0 3px 7px rgba(0,0,0,.35); pointer-events:none;
+  }
+  .zeta-card::after{
+    content:""; position:absolute; right:24px; top:22px; width:54px; height:54px;
+    border:1.5px solid rgba(0,0,0,.55); border-radius:50%;
+    box-shadow:inset 0 0 0 5px rgba(255,255,255,.55), inset 0 0 18px rgba(0,0,0,.16);
+    pointer-events:none;
+  }
+  .zeta-photo{
+    position:relative; margin:4px 8px 24px; padding:12px 12px 42px;
+    background:#fff; transform:rotate(-1.6deg);
+    border:1px solid rgba(0,0,0,.22);
+    box-shadow:0 18px 34px rgba(0,0,0,.32);
+  }
+  .zeta-photo::before{
+    content:""; position:absolute; z-index:3; width:88px; height:23px;
+    right:-18px; top:-11px; transform:rotate(7deg);
+    background:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 6px,transparent 6px 12px),linear-gradient(180deg,#e8e8e8,#bdbdbd);
+    pointer-events:none;
+  }
+  .zeta-photo-frame{
+    position:relative; display:grid; place-items:center; overflow:hidden;
+    aspect-ratio:4/3; color:#555; font-size:1.7rem; text-align:center;
+    border:1px solid rgba(0,0,0,.28);
+    background:
+      radial-gradient(circle at 50% 18%, rgba(255,255,255,.75), transparent 54%),
+      linear-gradient(150deg,#d9d9d9,#777 72%,#222);
+  }
+  .zeta-photo-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .zeta-photo-caption{
+    position:absolute; left:16px; right:16px; bottom:9px; color:#333;
+    font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive;
+    font-size:1.05rem; text-align:center; transform:rotate(-1deg);
+  }
+  .zeta-stamp{
+    display:inline-block; padding:3px 12px; border:1.5px solid #111;
+    color:#111; font-size:.72rem; letter-spacing:.28em; text-transform:uppercase;
+    transform:rotate(-2deg); background:rgba(255,255,255,.65);
+  }
+  .zeta-card h3{margin:14px 0 10px;font-size:clamp(1.55rem,4vw,2.15rem);font-weight:500;line-height:1.45;color:#111}
+  .zeta-synopsis{margin:0;color:var(--ink2);line-height:2}
+  .zeta-tags{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 24px}
+  .zeta-tags span{
+    padding:3px 11px; background:#111; color:#fff; font-size:.82rem;
+    letter-spacing:.04em; transform:rotate(-1deg);
+  }
+  .zeta-tags span:nth-child(even){background:#fff;color:#111;border:1px solid #111;transform:rotate(1deg)}
+  .zeta-link{
+    display:inline-block; padding:11px 20px; text-decoration:none;
+    background:#111; color:#fff; border:1.5px solid #111;
+    box-shadow:4px 4px 0 rgba(0,0,0,.35); letter-spacing:.08em;
+  }
+  .zeta-link:hover{transform:translate(-2px,-2px)}
+  .zeta-link.disabled{background:#fff;color:#777;border-style:dashed;box-shadow:none}
+  .zeta-hand{
+    float:right; margin:4px 2px 0 16px; color:#333; font-size:1.15rem;
+    font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive;
+    transform:rotate(-3deg);
+  }
+
+  footer{
+    position:relative; margin-top:76px; padding:30px 20px; text-align:center;
+    color:#d9d9d9; line-height:2; transform:rotate(.5deg);
+    background:linear-gradient(180deg,#1c1c1c,#111111);
+    border:1px solid var(--line); box-shadow:var(--shadow);
+  }
+
+  /* ===== 小物イラスト（コラージュ飾り） =====
+     置き場所・大きさ・角度・動きは、下の方の ITEMS で変えられます。
+     飾りはタップを邪魔しないよう、pointer-events:none にしています。 */
+  header,footer,main{position:relative}
+  .item-decoration{
+    position:absolute; z-index:3; pointer-events:none;
+    width:min(var(--item-size,90px),24vw); aspect-ratio:1;
+    left:clamp(0px,var(--item-x,0px),calc(100% - min(var(--item-size,90px),24vw)));
+    top:var(--item-y,0px);
+    transform:rotate(var(--item-rotate,0deg));
+    opacity:var(--item-opacity,1);
+  }
+  .item-motion{
+    position:relative; width:100%; height:100%;
+    animation-duration:var(--item-speed,4s);
+    animation-iteration-count:infinite; animation-timing-function:ease-in-out;
+  }
+  .motion-float{animation-name:item-float}   /* ふわふわ */
+  .motion-spin{animation-name:item-spin;animation-timing-function:linear} /* くるくる */
+  .motion-sway{animation-name:item-sway;transform-origin:50% 12%} /* ゆらゆら */
+  .motion-bounce{animation-name:item-bounce} /* ぴょんぴょん */
+  @keyframes item-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  @keyframes item-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  @keyframes item-sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+  @keyframes item-bounce{
+    0%,100%{transform:translateY(0) scale(1,1)}
+    30%{transform:translateY(-18px) scale(.96,1.04)}
+    55%{transform:translateY(0) scale(1.06,.92)}
+    72%{transform:translateY(-7px) scale(1,1)}
+  }
+  .item-decoration img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
+    filter:drop-shadow(0 10px 16px rgba(0,0,0,.5));
+  }
+  /* 画像がまだ無い間の仮の小物（CSSで描いています） */
+  .item-placeholder{position:absolute; inset:10%; filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+  .item-placeholder.cd{
+    border-radius:50%;
+    background:conic-gradient(from 20deg,#f5f5f5,#a8a8a8,#111111,#e0e0e0,#f5f5f5,#3a3a3a,#e6e6e6,#f5f5f5);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);
+  }
+  .item-placeholder.cd::after{
+    content:""; position:absolute; inset:38%; border-radius:50%;
+    background:var(--cream); box-shadow:inset 0 0 0 3px rgba(0,0,0,.6);
+  }
+  .item-placeholder.record{
+    border-radius:50%;
+    background:repeating-radial-gradient(circle,#0a0a0a 0 3px,#1c1c1c 3px 5px);
+    box-shadow:inset 0 0 0 2px rgba(224,224,224,.4);
+  }
+  .item-placeholder.record::after{
+    content:""; position:absolute; inset:34%; border-radius:50%;
+    background:radial-gradient(circle,var(--cream) 0 12%,transparent 13%),var(--red);
+  }
+  .item-placeholder.star{
+    inset:6%; background:linear-gradient(160deg,#ededed,var(--gold) 58%,#767676);
+    clip-path:polygon(50% 0,62% 35%,98% 35%,68% 57%,79% 92%,50% 70%,21% 92%,32% 57%,2% 35%,38% 35%);
+  }
+  .item-placeholder.heart{
+    inset:27% 25% 20%; background:linear-gradient(150deg,var(--red2),var(--red));
+    transform:rotate(45deg); border-radius:14%;
+  }
+  .item-placeholder.heart::before,.item-placeholder.heart::after{
+    content:""; position:absolute; width:100%; height:100%; border-radius:50%;
+    background:inherit;
+  }
+  .item-placeholder.heart::before{left:-52%;top:0}
+  .item-placeholder.heart::after{left:0;top:-52%}
+  .item-placeholder.note{
+    inset:0; display:grid; place-items:center; color:var(--gold2);
+    font-size:min(74px,18vw); line-height:1; text-shadow:0 10px 18px rgba(0,0,0,.5);
+  }
+  .item-placeholder.note::before{content:"♪"}
+  .item-placeholder.generic{
+    display:grid; place-items:center; border:1.5px dashed rgba(255,255,255,.85);
+    border-radius:50%; color:var(--gold2); font-size:1.6rem; background:rgba(10,10,10,.45);
+  }
+  @media(prefers-reduced-motion:reduce){.item-motion,.overview-item .mini,.exhibition-bubble-inner,.exhibition-center{animation:none}}
+  @media(max-width:700px){
+    .detail.open{grid-template-columns:1fr}
+    .detail .portrait-frame{max-width:420px}
+    .profile{grid-template-columns:6.5rem 1fr}
+    .tap-label{font-size:.92rem;padding:8px 12px}
+    header{padding:44px 16px 30px}
+    .overview{padding:22px 14px 18px}
+    .overview-grid{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:24px 10px}
+    .exhibition-stage{min-height:560px}
+    .exhibition-center{width:min(215px,49vw)}
+    .exhibition-label.left{left:14px;top:16px}
+    .exhibition-label.right{right:14px;bottom:16px}
+    .zeta-photo{margin-inline:0}
+  }
+
+  /* ===== 編集モード（画面の隅の「編集」ボタン／URLに ?edit=1）=====
+     通常の公開表示では、小さなボタン以外は出ません。 */
+  #editModeButton{
+    position:fixed; right:12px; bottom:12px; z-index:9998;
+    padding:7px 14px; border:1px solid rgba(255,255,255,.65); border-radius:999px;
+    background:rgba(0,0,0,.55); color:#fff; font-size:.8rem; letter-spacing:.15em;
+    opacity:.6; cursor:pointer; font-family:inherit;
+  }
+  #editModeButton:hover,#editModeButton:focus-visible{opacity:1}
+  #editorPanel{
+    position:fixed; top:0; right:0; z-index:9999;
+    width:min(440px,100vw); height:100dvh; overflow-y:auto;
+    background:#fff; color:#111; box-shadow:-12px 0 40px rgba(0,0,0,.45);
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; font-size:14px;
+    line-height:1.6; text-align:left;
+  }
+  #editorPanel *{box-sizing:border-box}
+  .editor-head{
+    position:sticky; top:0; z-index:2; background:#111; color:#fff;
+    padding:14px 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+  }
+  .editor-head h2{font-size:1rem; margin:0; letter-spacing:.12em; flex:1 1 auto}
+  .editor-head button,.editor-actions button,.editor-card button,.editor-add{
+    border:1px solid #111; background:#fff; color:#111; border-radius:999px;
+    padding:7px 14px; cursor:pointer; font-size:.85rem; font-family:inherit;
+  }
+  .editor-head .editor-download{background:#fff; font-weight:700}
+  .editor-head .editor-close{background:transparent; color:#fff; border-color:#fff}
+  .editor-note{padding:12px 16px 4px; color:#333; font-size:.85rem}
+  .editor-actions{padding:8px 16px 12px; display:flex; flex-wrap:wrap; gap:8px}
+  .editor-section{border-top:2px solid #111; padding:4px 16px 16px}
+  .editor-section>summary{
+    cursor:pointer; font-weight:700; letter-spacing:.1em; padding:12px 0 8px; font-size:.95rem;
+  }
+  .editor-field{display:block; margin:10px 0}
+  .editor-field>span{display:block; font-size:.8rem; color:#444; margin-bottom:4px}
+  .editor-field input[type="text"],.editor-field input[type="number"],
+  .editor-field textarea,.editor-field select{
+    width:100%; padding:9px 10px; border:1px solid #999; border-radius:8px;
+    font-size:16px; font-family:inherit; background:#fafafa; color:#111;
+  }
+  .editor-field textarea{min-height:76px; resize:vertical}
+  .editor-image-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+  .editor-image-row input[type="file"]{max-width:100%; font-size:.85rem}
+  .editor-image-note{font-size:.78rem; color:#555}
+  .editor-card{border:1px solid #bbb; border-radius:12px; padding:4px 14px 14px; margin:14px 0; background:#fdfdfd}
+  .editor-card-head{display:flex; align-items:center; gap:8px; padding-top:10px}
+  .editor-card-head strong{flex:1 1 auto; letter-spacing:.08em}
+  .editor-card .editor-delete{border-color:#888; color:#333; padding:5px 12px; font-size:.8rem}
+  .editor-add{width:100%; padding:11px; border-style:dashed; margin-top:6px}
+  .editor-foot{padding:16px; border-top:2px solid #111; font-size:.85rem; color:#333}
+  .editor-foot .editor-download{
+    width:100%; padding:13px; border:2px solid #111; border-radius:999px;
+    background:#111; color:#fff; font-weight:700; cursor:pointer; font-size:.95rem; font-family:inherit;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 入口 =====
+     文字と画像は、下の方の編集エリアの SITE → 入口 で変えられます。
+     最初はキャラが寝ていて、タップすると起きて本編へ進みます。 -->
+<div id="gate" role="dialog" aria-label="入口">
+  <div class="gate-inner">
+    <div class="gate-copy tape">
+      <p class="gate-kicker" id="gateKicker">うちの子サロン</p>
+      <h1 class="gate-title" id="gateTitle">すやすや眠る子を、<br>起こしてあげて。</h1>
+      <p class="gate-lead" id="gateLead">代理ちゃんと代理くん、そしてこれから増えていく仲間たちに会える場所です。そっとタップすると、目を覚まして案内してくれます。</p>
+      <p class="gate-hint" id="gateHint">寝ている絵と起きた絵は、あとから自分のイラストに差し替えられます。</p>
+      <p class="gate-note" id="gateNote">wake up, please…</p>
+    </div>
+
+    <button id="wakeButton" class="wake-stage" type="button"
+            aria-label="タップして寝ているキャラクターを起こし、キャラクター一覧へ進む">
+      <span class="arch">
+        <img class="gate-art" id="gateBackground" src="images/entrance-bg.png" alt="">
+        <span class="zzz" aria-hidden="true">Z<small>z z</small></span>
+
+        <!-- 入口キャラの絵は SITE → 入口 で変えられます -->
+        <span class="sleep-slot">
+          <span class="char-placeholder sleep-placeholder" id="sleepingPlaceholder">
+            <svg viewBox="0 0 160 110" aria-hidden="true">
+              <circle cx="80" cy="55" r="46" fill="#f5f5f5"/>
+              <path d="M48 58q10 8 20 0M92 58q10 8 20 0" fill="none" stroke="#1c1c1c" stroke-width="5" stroke-linecap="round"/>
+              <path d="M72 80q8 6 16 0" fill="none" stroke="#1c1c1c" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="44" cy="72" r="7" fill="#3a3a3a" opacity=".45"/>
+              <circle cx="116" cy="72" r="7" fill="#3a3a3a" opacity=".45"/>
+            </svg>
+            <span id="sleepingPlaceholderText">寝ているキャラ<br>イラスト追加予定</span>
+          </span>
+          <img class="sleep-img" id="sleepingImage" src="images/chibi-sleeping.png" alt="">
+          <span class="char-placeholder awake-placeholder" id="awakePlaceholder">
+            <svg viewBox="0 0 160 110" aria-hidden="true">
+              <circle cx="80" cy="55" r="46" fill="#f5f5f5"/>
+              <circle cx="58" cy="56" r="6" fill="#1c1c1c"/>
+              <circle cx="102" cy="56" r="6" fill="#1c1c1c"/>
+              <path d="M66 76q14 12 28 0" fill="none" stroke="#1c1c1c" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="44" cy="72" r="7" fill="#3a3a3a" opacity=".45"/>
+              <circle cx="116" cy="72" r="7" fill="#3a3a3a" opacity=".45"/>
+            </svg>
+            <span id="awakePlaceholderText">起きたキャラ<br>イラスト追加予定</span>
+          </span>
+          <img class="awake-img" id="awakeImage" src="images/chibi-awake.png" alt="">
+        </span>
+
+        <span class="wake-speech" id="wakeSpeech" aria-hidden="true">おはよう！</span>
+        <span class="tap-label" id="tapLabel">タップ</span>
+      </span>
+      <span class="tap-cta"><span class="tap-word" id="tapWord">タップ</span><span id="wakeButtonText">して起こす</span> <span aria-hidden="true">→</span></span>
+    </button>
+  </div>
+</div>
+
+<main id="main">
+  <header class="tape">
+    <p class="latin" id="headerKicker" style="font-size:.72rem">Salon guest book</p>
+    <h1 id="siteTitle">うちの子サロン</h1>
+    <p id="headerLead">AIイラストから生まれた、オリジナルキャラクターたちの紹介ページです。<br>目覚めたみんなと、ゆっくりしていってください。</p>
+    <p class="header-hand" id="headerHand">notes by candlelight</p>
+    <nav>
+      <a href="#characters" id="navCharacters">キャラ一覧</a>
+      <a href="#exhibition" id="navExhibition">イラスト展示</a>
+      <a href="#zeta" id="navZeta">zeta作品紹介</a>
+    </nav>
+  </header>
+
+  <section id="characters">
+    <span class="section-kicker" id="charactersKicker">Characters</span>
+    <h2 id="charactersTitle">キャラクター一覧</h2>
+    <p class="section-lead" id="charactersLead">みんなをまとめて見られる一覧です。シャボン玉みたいに浮かぶ丸いアイコンや下のカードをタップすると、プロフィールが見られます。キャラクターはあとから増やしていけます。</p>
+
+    <!-- キャラ一覧をまとめて見渡す場所です。
+         下の CHARACTERS に新しい子を追加すると、ここにも自動で並びます。 -->
+    <div class="overview tape" aria-label="キャラクターをまとめて見る一覧">
+      <div class="overview-head">
+        <strong id="overviewTitle">みんなの一覧</strong>
+        <span id="characterCount" class="overview-count"></span>
+      </div>
+      <div id="characterOverview" class="overview-grid"></div>
+    </div>
+
+    <input id="search" class="search" type="search" placeholder="名前で探す" aria-label="名前で探す">
+    <div id="characterGrid" class="grid"></div>
+    <article id="detail" class="detail" aria-live="polite"></article>
+  </section>
+
+  <section id="exhibition">
+    <span class="section-kicker" id="exhibitionKicker">Illustration Exhibition</span>
+    <h2 id="exhibitionTitle">イラスト展示</h2>
+    <p class="section-lead" id="exhibitionLead">今までのイラストを、シャボン玉の中にまとめて浮かべる展示です。中央の等身イラストも、ぷかぷか漂います。</p>
+    <!-- 展示の画像は、下の編集エリアの EXHIBITION で入れ替え・追加できます -->
+    <div class="exhibition-stage tape" id="exhibitionStage" aria-label="シャボン玉の中にイラストが浮かぶ展示">
+      <span class="exhibition-label left" aria-hidden="true">Bubbles</span>
+      <div id="exhibitionBubbles"></div>
+      <figure class="exhibition-center" id="exhibitionCenter">
+        <span class="exhibition-center-art">
+          <span class="exhibition-center-placeholder" id="exhibitionCenterPlaceholder">等身イラストは<br>あとで追加</span>
+          <img id="exhibitionCenterImage" alt="">
+        </span>
+        <figcaption id="exhibitionCenterCaption">中央のキャラ</figcaption>
+      </figure>
+      <span class="exhibition-label right" aria-hidden="true">Illustrations</span>
+    </div>
+    <p class="exhibition-note" id="exhibitionNote">泡の配置は開くたびに少し変わります。イラストは編集エリアの EXHIBITION で入れ替え・追加できます。</p>
+  </section>
+
+  <section id="zeta">
+    <span class="section-kicker" id="zetaKicker">zeta Works</span>
+    <h2 id="zetaTitle">zeta作品紹介</h2>
+    <p class="section-lead" id="zetaLead">zetaで投稿している作品の紹介です。タイトルやあらすじ、ハッシュタグ、画像、リンクはあとから入れ替えられます。</p>
+    <!-- 作品の内容は、下の編集エリアの SITE → zeta作品 で変えられます -->
+    <div id="zetaWorks" class="zeta-grid"></div>
+  </section>
+
+  <footer class="tape tape-mint">
+    <div class="latin" id="footerKicker" style="font-size:.7rem">Thank you for visiting</div>
+    <div id="footerSiteName">うちの子サロン</div>
+  </footer>
+</main>
+
+<script>
+/* =========================================================
+   ★★★ ここが編集エリアです ★★★
+   画像や文字を変えたいときは、基本的にこの範囲だけを直します。
+   コードを触りたくないときは、画面右下の小さな「編集」ボタン
+   （またはURLの最後に ?edit=1）から編集モードを開いて、
+   画面上で変えて「新しい index.html をダウンロード」してください。
+
+   ・SITE       … サイト名、入口、見出し、イラスト展示、zeta作品紹介
+   ・CHARACTERS … キャラクターの名前・画像・プロフィール
+   ・EXHIBITION … 展示の泡イラストと、中央の等身イラスト
+   ・ITEMS      … 小物の画像・場所・大きさ・動き
+
+   書き方の約束：
+   ・文字は " " の中だけを書き換えます。改行したい場所には \n と書きます。
+   ・画像は images フォルダに入れ、"images/ファイル名.png" と書きます。
+   ・行の終わりの , （カンマ）を消さないでください。
+   ・増やすときは { ... } のまとまりをコピーし、前のまとまりの後ろに
+     , を付けてから貼ります。
+   ・画像がまだ無い場所は、壊れた画像にならず仮の表示になります。
+   詳しくは同じフォルダの「編集ガイド.md」を見てください。
+   ========================================================= */
+
+/* ---------- SITE：サイト全体の文字と画像 ---------- */
+/*__EDITABLE_SITE_START__*/
+const SITE = {
+  サイト名: "うちの子サロン",
+  ブラウザのタイトル: "うちの子サロン｜オリジナルキャラクター紹介",
+
+  入口: {
+    小さな見出し: "うちの子サロン",
+    見出し: "すやすや眠る子を、\n起こしてあげて。",
+    案内文: "代理ちゃんと代理くん、そしてこれから増えていく仲間たちに会える場所です。そっとタップすると、目を覚まして案内してくれます。",
+    小さな案内: "寝ている絵と起きた絵は、あとから自分のイラストに差し替えられます。",
+    手書きメモ: "wake up, please…",
+    タップ表示: "タップ",
+    ボタンの続き: "して起こす",
+    おはよう: "おはよう！",
+    // 画像ファイル名（imagesフォルダに入れます。背景透明PNGがおすすめ）
+    寝ている絵: "images/chibi-sleeping.png",
+    起きた絵: "images/chibi-awake.png",
+    背景の絵: "images/entrance-bg.png",
+    // 画像がまだ無い間の仮表示の文字
+    寝ている絵の仮表示: "寝ているキャラ\nイラスト追加予定",
+    起きた絵の仮表示: "起きたキャラ\nイラスト追加予定"
+  },
+
+  トップ: {
+    小さな見出し: "Salon guest book",
+    // 見出しは上の「サイト名」が使われます
+    紹介文: "AIイラストから生まれた、オリジナルキャラクターたちの紹介ページです。\n目覚めたみんなと、ゆっくりしていってください。",
+    手書きメモ: "notes by candlelight",
+    ナビ: {
+      キャラ一覧: "キャラ一覧",
+      イラスト展示: "イラスト展示",
+      zeta作品紹介: "zeta作品紹介"
+    }
+  },
+
+  キャラ一覧: {
+    小さな見出し: "Characters",
+    見出し: "キャラクター一覧",
+    紹介文: "みんなをまとめて見られる一覧です。シャボン玉みたいに浮かぶ丸いアイコンや下のカードをタップすると、プロフィールが見られます。キャラクターはあとから増やしていけます。",
+    一覧の題名: "みんなの一覧",
+    // {人数} と {枠数} は自動で数字に置き換わります
+    人数表示: "登録済み {人数}人 ＋ 追加予定 {枠数}枠",
+    検索の案内: "名前で探す",
+    追加予定の数: 4,
+    追加予定の小さな文字: "COMING SOON",
+    追加予定の名前: "追加予定",
+    追加予定の説明: "新しいキャラクターが、ここに入ります。",
+    プロフィール項目: {
+      誕生日: "誕生日",
+      性格: "性格",
+      好きなもの: "好きなもの"
+    },
+    閉じるボタン: "閉じる"
+  },
+
+  イラスト展示: {
+    小さな見出し: "Illustration Exhibition",
+    見出し: "イラスト展示",
+    紹介文: "今までのイラストを、シャボン玉の中にまとめて浮かべる展示です。中央の等身イラストも、ぷかぷか漂います。",
+    小さな案内: "泡の配置は開くたびに少し変わります。イラストは編集エリアの EXHIBITION で入れ替え・追加できます。"
+    // 泡の中の画像と中央の等身イラストは、下の EXHIBITION で変えます
+  },
+
+  zeta作品: {
+    小さな見出し: "zeta Works",
+    見出し: "zeta作品紹介",
+    紹介文: "zetaで投稿している作品の紹介です。タイトルやあらすじ、ハッシュタグ、画像、リンクはあとから入れ替えられます。",
+    // 作品を増やすときは、下の { ... } のまとまりをコピーしてください。
+    // リンクの "#" をzetaの作品URLに書き換えると、押せるボタンになります。
+    作品: [
+      {
+        タイトル: "作品タイトルはあとで記入",
+        あらすじ: "あらすじはあとで記入します。\n作品の見どころや、登場するキャラクターのこともここに書けます。",
+        ハッシュタグ: "#あとで記入",
+        画像: "images/zeta-work-01.png",
+        写真の説明: "作品画像はあとで追加",
+        手書きメモ: "my story",
+        リンク: "#",
+        リンクの文字: "zetaで読む",
+        準備中の文字: "リンクはあとで入れる"
+      }
+      // ← 2作品目は、上のまとまりをコピーしてここへ追加
+      //   例）前のまとまりの後ろに , を付けてから貼ります
+    ]
+  },
+
+  フッター: {
+    小さな文字: "Thank you for visiting"
+    // サイト名は上の「サイト名」が使われます
+  }
+};
+/*__EDITABLE_SITE_END__*/
+
+/* ---------- CHARACTERS：キャラクター ----------
+   新しい子を増やすときは、{ ... } のまとまりをコピーして、
+   番号・名前・画像・プロフィールを書き換えてください。
+   追加した子は「みんなの一覧」と下のカードの両方に自動で並びます。
+   プロフィール項目の名前を変えたいときは、SITEの
+   「キャラ一覧 → プロフィール項目」も一緒に変えてください。 */
+/*__EDITABLE_CHARACTERS_START__*/
+const CHARACTERS = [
+  {
+    番号: "No.01",
+    名前: "代理ちゃん",
+    画像: "images/dairi-chan.png", // 代理ちゃんのイラスト
+    ひとこと: "プロフィールはあとで記入します。",
+    誕生日: "あとで記入",
+    性格: "あとで記入",
+    好きなもの: "あとで記入",
+    紹介文: "代理ちゃんの紹介文を、ここに書けます。"
+  },
+  {
+    番号: "No.02",
+    名前: "代理くん",
+    画像: "images/dairi-kun.png", // 代理くんのイラスト
+    ひとこと: "プロフィールはあとで記入します。",
+    誕生日: "あとで記入",
+    性格: "あとで記入",
+    好きなもの: "あとで記入",
+    紹介文: "代理くんの紹介文を、ここに書けます。"
+  }
+  // ← 新しいキャラクターは、上のまとまりをコピーしてここへ追加
+  //   例）前のまとまりの後ろに , を付けてから貼ります
+];
+/*__EDITABLE_CHARACTERS_END__*/
+
+/* ---------- EXHIBITION：イラスト展示 ----------
+   シャボン玉の中に入るイラストと、ど真ん中の等身イラストです。
+   ・中央の等身イラスト … 画像を差し替えると、中央でぷかぷか浮きます。
+     背景が透明なPNGだと、等身の姿がきれいに見えます。
+   ・イラスト … 泡を増やすときは { ... } の行をコピーしてください。
+     泡の位置・大きさ・浮く速さは、開くたびにランダムに決まります。
+     画像がまだ無い泡は、仮の表示になります。 */
+/*__EDITABLE_EXHIBITION_START__*/
+const EXHIBITION = {
+  中央の等身イラスト: {
+    名前: "中央のキャラ",
+    画像: "images/exhibition-center.png",
+    説明: "等身イラストは\nあとで追加"
+  },
+  イラスト: [
+    { 画像: "images/exhibition-01.png", 説明: "展示イラスト 1" },
+    { 画像: "images/exhibition-02.png", 説明: "展示イラスト 2" },
+    { 画像: "images/exhibition-03.png", 説明: "展示イラスト 3" },
+    { 画像: "images/exhibition-04.png", 説明: "展示イラスト 4" },
+    { 画像: "images/exhibition-05.png", 説明: "展示イラスト 5" },
+    { 画像: "images/exhibition-06.png", 説明: "展示イラスト 6" },
+    { 画像: "images/exhibition-07.png", 説明: "展示イラスト 7" },
+    { 画像: "images/exhibition-08.png", 説明: "展示イラスト 8" },
+    { 画像: "images/exhibition-09.png", 説明: "展示イラスト 9" },
+    { 画像: "images/exhibition-10.png", 説明: "展示イラスト 10" },
+    { 画像: "images/exhibition-11.png", 説明: "展示イラスト 11" },
+    { 画像: "images/exhibition-12.png", 説明: "展示イラスト 12" }
+    // ← 泡を増やすときは、上の行をコピーしてここへ追加
+    //   例）前の行の後ろに , を付けてから貼ります
+  ]
+};
+/*__EDITABLE_EXHIBITION_END__*/
+
+/* ---------- ITEMS：小物イラスト（コラージュ飾り）----------
+   コラージュみたいに、小物のイラストをページのあちこちに置けます。
+   増やしたいときは、下の { ... } のまとまりを1つコピーして、
+   中身を書き換えてください。消したいときは、そのまとまりを消します。
+
+   書き方：
+   ・名前     … 自分が分かる名前でOK（画面には出ません）
+   ・画像     … images フォルダに入れた画像の名前。
+                例）"images/item-cd.png"（背景が透明なPNGがおすすめ）
+                画像を入れると、下の「仮の見た目」と自動で入れ替わります。
+   ・仮の見た目 … 画像がまだ無い間に表示する仮の小物です。
+                "CD" "レコード" "星" "ハート" "音符" から選べます。
+                ""（空）にすると、画像が無い間は何も表示されません。
+   ・置く場所 … "トップ" "キャラ一覧" "イラスト展示" "zeta作品紹介"
+                "ページ全体" "入口" から選んでください。
+   ・横位置   … その場所の左からの位置。"0%" が左端、"85%" くらいが右の方。
+   ・縦位置   … その場所の上からの位置。"20px" で少し下、"300px" でだいぶ下。
+   ・大きさ   … "90px" のように書きます。数字だけ（90）でもOKです。
+   ・角度     … 傾きです。"8deg" で右に少し傾きます。数字だけ（8）でもOK。
+   ・動き     … "なし" "ふわふわ" "くるくる" "ゆらゆら" "ぴょんぴょん"
+                から選んでください。
+   ・速さ     … "ゆっくり" "ふつう" "はやい" から選ぶか、
+                数字で秒数を書きます（例：4 なら1周／1往復に4秒）。
+
+   ※ 小物は飾りなので、ボタンやリンクのタップを邪魔しません。
+   ※ スマホでは大きさが自動で少し小さくなり、横にはみ出しません。
+   --------------------------------------------------------- */
+/*__EDITABLE_ITEMS_START__*/
+const ITEMS = [
+  { 名前:"回るCD",     画像:"images/item-cd.png",     仮の見た目:"CD",       置く場所:"トップ",     横位置:"84%", 縦位置:"26px",  大きさ:"92px", 角度:"0deg",   動き:"くるくる",   速さ:"ゆっくり" },
+  { 名前:"浮かぶ星",   画像:"images/item-star.png",   仮の見た目:"星",       置く場所:"キャラ一覧", 横位置:"2%",  縦位置:"54px",  大きさ:"64px", 角度:"-8deg",  動き:"ふわふわ",   速さ:"ふつう" },
+  { 名前:"置いたレコード", 画像:"images/item-record.png", 仮の見た目:"レコード", 置く場所:"キャラ一覧", 横位置:"87%", 縦位置:"430px", 大きさ:"86px", 角度:"6deg",   動き:"なし",       速さ:"ふつう" },
+  { 名前:"揺れる音符", 画像:"images/item-note.png",   仮の見た目:"音符",     置く場所:"イラスト展示", 横位置:"86%", 縦位置:"30px",  大きさ:"78px", 角度:"0deg",   動き:"ゆらゆら",   速さ:"ふつう" },
+  { 名前:"跳ねるハート", 画像:"images/item-heart.png", 仮の見た目:"ハート",   置く場所:"zeta作品紹介",  横位置:"4%",  縦位置:"120px", 大きさ:"66px", 角度:"-6deg",  動き:"ぴょんぴょん", 速さ:"はやい" }
+  // ← 新しい小物は、上のまとまりをコピーしてここへ追加
+];
+/*__EDITABLE_ITEMS_END__*/
+
+/* ===== ここから下は、表示のための仕組みです =====
+   文字や画像を変えたいだけなら、ここは触らなくて大丈夫です。 */
+const grid = document.getElementById("characterGrid");
+const overview = document.getElementById("characterOverview");
+const detail = document.getElementById("detail");
+function comingSoonCount(){ return Math.max(0, Number(SITE.キャラ一覧.追加予定の数) || 0); }
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[ch]));
+}
+/* SITEの文字を表示します（\n は改行になります） */
+function setText(id, value){
+  const el = document.getElementById(id);
+  if(el && value !== undefined) el.innerHTML = escapeHTML(value).replace(/\n/g, "<br>");
+}
+/* 入口の画像を設定します。画像が無い間は仮表示のままです */
+function setGateImage(id, src, placeholderId, fallbackSrc){
+  const placeholder = placeholderId ? document.getElementById(placeholderId) : null;
+  let img = document.getElementById(id);
+  if(!img){
+    /* 編集モードで画像を選び直せるよう、消えた画像要素を作り直します */
+    img = document.createElement("img");
+    img.id = id;
+    img.alt = "";
+    img.className = {gateBackground:"gate-art", sleepingImage:"sleep-img", awakeImage:"awake-img"}[id] || "";
+    if(placeholder) placeholder.after(img);
+    else document.querySelector(".arch").prepend(img);
+  }
+  if(placeholder) placeholder.style.display = "";
+  img.style.display = "";
+  delete img.dataset.fallback;
+  img.onload = () => { if(placeholder) placeholder.style.display = "none"; };
+  img.onerror = () => {
+    if(fallbackSrc && img.dataset.fallback !== "1"){
+      img.dataset.fallback = "1";
+      img.src = fallbackSrc;
+    } else {
+      img.style.display = "none";
+      if(placeholder) placeholder.style.display = "";
+    }
+  };
+  if(src) img.src = src;
+  else { img.removeAttribute("src"); img.style.display = "none"; }
+}
+
+/* SITEの設定を画面へ反映します（編集モードでも再実行されます） */
+function renderSiteText(){
+document.title = SITE.ブラウザのタイトル || SITE.サイト名;
+setText("gateKicker", SITE.入口.小さな見出し);
+setText("gateTitle", SITE.入口.見出し);
+setText("gateLead", SITE.入口.案内文);
+setText("gateHint", SITE.入口.小さな案内);
+setText("gateNote", SITE.入口.手書きメモ);
+setText("sleepingPlaceholderText", SITE.入口.寝ている絵の仮表示);
+setText("awakePlaceholderText", SITE.入口.起きた絵の仮表示);
+setText("wakeSpeech", SITE.入口.おはよう);
+setText("tapLabel", SITE.入口.タップ表示);
+setText("tapWord", SITE.入口.タップ表示);
+setText("wakeButtonText", SITE.入口.ボタンの続き);
+setGateImage("gateBackground", SITE.入口.背景の絵, null, "images/tea-cup.png");
+setGateImage("sleepingImage", SITE.入口.寝ている絵, "sleepingPlaceholder", "images/chibi-entrance.png");
+setGateImage("awakeImage", SITE.入口.起きた絵, "awakePlaceholder", null);
+
+setText("headerKicker", SITE.トップ.小さな見出し);
+setText("siteTitle", SITE.サイト名);
+setText("headerLead", SITE.トップ.紹介文);
+setText("headerHand", SITE.トップ.手書きメモ);
+setText("navCharacters", SITE.トップ.ナビ.キャラ一覧);
+setText("navExhibition", SITE.トップ.ナビ.イラスト展示);
+setText("navZeta", SITE.トップ.ナビ.zeta作品紹介);
+
+setText("charactersKicker", SITE.キャラ一覧.小さな見出し);
+setText("charactersTitle", SITE.キャラ一覧.見出し);
+setText("charactersLead", SITE.キャラ一覧.紹介文);
+setText("overviewTitle", SITE.キャラ一覧.一覧の題名);
+document.getElementById("search").placeholder = SITE.キャラ一覧.検索の案内;
+document.getElementById("search").setAttribute("aria-label", SITE.キャラ一覧.検索の案内);
+
+setText("exhibitionKicker", SITE.イラスト展示.小さな見出し);
+setText("exhibitionTitle", SITE.イラスト展示.見出し);
+setText("exhibitionLead", SITE.イラスト展示.紹介文);
+setText("exhibitionNote", SITE.イラスト展示.小さな案内);
+
+setText("zetaKicker", SITE.zeta作品.小さな見出し);
+setText("zetaTitle", SITE.zeta作品.見出し);
+setText("zetaLead", SITE.zeta作品.紹介文);
+
+setText("footerKicker", SITE.フッター.小さな文字);
+setText("footerSiteName", SITE.サイト名);
+}
+
+function portraitHTML(character){
+  return `<div class="portrait"><span>✦</span>
+    <img src="${escapeHTML(character.画像)}" alt="${escapeHTML(character.名前)}のイラスト" onerror="this.remove()">
+  </div>`;
+}
+
+/* みんなをまとめて見渡す小さな一覧 */
+function renderOverview(){
+  document.getElementById("characterCount").textContent =
+    SITE.キャラ一覧.人数表示
+      .replace("{人数}", CHARACTERS.length)
+      .replace("{枠数}", comingSoonCount());
+  overview.innerHTML = CHARACTERS.map(c => `
+    <button class="overview-item" type="button" data-overview-name="${escapeHTML(c.名前)}"
+            aria-label="${escapeHTML(c.名前)}のプロフィールを見る">
+      <span class="mini"><span>✦</span>
+        <img src="${escapeHTML(c.画像)}" alt="" onerror="this.remove()">
+      </span>
+      <small>${escapeHTML(c.番号)}</small>
+      <span class="name">${escapeHTML(c.名前)}</span>
+    </button>`).join("")
+    + Array.from({length:comingSoonCount()}, (_,i) => `
+      <div class="overview-item empty" aria-label="${escapeHTML(SITE.キャラ一覧.追加予定の名前)} ${i + 1}">
+        <span class="mini"><span>？</span></span>
+        <small>${escapeHTML(SITE.キャラ一覧.追加予定の小さな文字)}</small>
+        <span class="name">${escapeHTML(SITE.キャラ一覧.追加予定の名前)} ${i + 1}</span>
+      </div>`).join("");
+
+  overview.querySelectorAll("[data-overview-name]").forEach(item => {
+    item.addEventListener("click", () => showDetail(item.dataset.overviewName));
+  });
+}
+
+function renderCharacters(keyword = ""){
+  const list = CHARACTERS.filter(c => c.名前.includes(keyword));
+  grid.innerHTML = list.map(c => `
+    <button class="card" type="button" data-name="${escapeHTML(c.名前)}">
+      ${portraitHTML(c)}
+      <small>${escapeHTML(c.番号)}</small>
+      <h3>${escapeHTML(c.名前)}</h3>
+      <p>${escapeHTML(c.ひとこと)}</p>
+    </button>`).join("")
+    + Array.from({length:comingSoonCount()}, (_,i) => `
+      <div class="card empty">
+        <div class="portrait"><span>？</span></div>
+        <small>${escapeHTML(SITE.キャラ一覧.追加予定の小さな文字)}</small>
+        <h3>${escapeHTML(SITE.キャラ一覧.追加予定の名前)} ${i + 1}</h3>
+        <p>${escapeHTML(SITE.キャラ一覧.追加予定の説明)}</p>
+      </div>`).join("");
+
+  grid.querySelectorAll("[data-name]").forEach(card => {
+    card.addEventListener("click", () => showDetail(card.dataset.name));
+  });
+}
+
+function showDetail(name){
+  const c = CHARACTERS.find(item => item.名前 === name);
+  if(!c) return;
+  const labels = SITE.キャラ一覧.プロフィール項目;
+  detail.innerHTML = `
+    <div class="portrait-frame">${portraitHTML(c)}</div>
+    <div>
+      <button class="close" type="button" id="closeDetail">${escapeHTML(SITE.キャラ一覧.閉じるボタン)}</button>
+      <small class="no-label">${escapeHTML(c.番号)}</small>
+      <h3>${escapeHTML(c.名前)}</h3>
+      <p style="color:var(--ink2);line-height:1.95">${escapeHTML(c.紹介文).replace(/\n/g, "<br>")}</p>
+      <dl class="profile">
+        <dt>${escapeHTML(labels.誕生日)}</dt><dd>${escapeHTML(c.誕生日)}</dd>
+        <dt>${escapeHTML(labels.性格)}</dt><dd>${escapeHTML(c.性格)}</dd>
+        <dt>${escapeHTML(labels.好きなもの)}</dt><dd>${escapeHTML(c.好きなもの)}</dd>
+      </dl>
+    </div>`;
+  detail.classList.add("open");
+  document.getElementById("closeDetail").addEventListener("click", () => detail.classList.remove("open"));
+  detail.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+document.getElementById("search").addEventListener("input", e => renderCharacters(e.target.value.trim()));
+renderSiteText();
+renderOverview();
+renderCharacters();
+
+/* イラスト展示を表示します。
+   泡の位置・大きさ・速さはランダムですが、中央の等身イラストと
+   重なりすぎたり、展示の外へ出たりしないようにしています。 */
+function exhibitionBubblePosition(placed){
+  for(let attempt = 0; attempt < 80; attempt++){
+    const x = 8 + Math.random() * 84;
+    const y = 9 + Math.random() * 82;
+    const centerDistance = ((x - 50) / 25) ** 2 + ((y - 50) / 36) ** 2;
+    if(centerDistance < 1.05) continue;
+    const tooClose = placed.some(point => {
+      const dx = x - point.x;
+      const dy = (y - point.y) * .72;
+      return Math.hypot(dx, dy) < 13;
+    });
+    if(!tooClose) return {x, y};
+  }
+  /* 置ききれないときは、中央を避けた端の方へ寄せます */
+  const corners = [{x:10,y:12},{x:90,y:12},{x:10,y:88},{x:90,y:88},{x:14,y:50},{x:86,y:50}];
+  return corners[placed.length % corners.length];
+}
+function renderExhibition(){
+  const center = EXHIBITION.中央の等身イラスト || {};
+  setText("exhibitionCenterPlaceholder", center.説明 || "等身イラストは\nあとで追加");
+  setText("exhibitionCenterCaption", center.名前 || "中央のキャラ");
+  let centerImage = document.getElementById("exhibitionCenterImage");
+  const centerPlaceholder = document.getElementById("exhibitionCenterPlaceholder");
+  if(!centerImage){
+    centerImage = document.createElement("img");
+    centerImage.id = "exhibitionCenterImage";
+    centerPlaceholder.after(centerImage);
+  }
+  centerPlaceholder.style.display = "";
+  centerImage.style.display = "";
+  centerImage.alt = center.名前 ? center.名前 + "の等身イラスト" : "";
+  centerImage.onload = () => { centerPlaceholder.style.display = "none"; };
+  centerImage.onerror = () => {
+    centerImage.style.display = "none";
+    centerPlaceholder.style.display = "";
+  };
+  if(center.画像) centerImage.src = center.画像;
+  else { centerImage.removeAttribute("src"); centerImage.style.display = "none"; }
+
+  const placed = [];
+  document.getElementById("exhibitionBubbles").innerHTML =
+    (EXHIBITION.イラスト || []).map((item, index) => {
+      const position = exhibitionBubblePosition(placed);
+      placed.push(position);
+      const size = Math.round(68 + Math.random() * 58);
+      const duration = (4.2 + Math.random() * 3.4).toFixed(2);
+      const delay = (-Math.random() * 6).toFixed(2);
+      const drift = Math.round(-8 + Math.random() * 16);
+      const caption = item.説明 || ("展示イラスト " + (index + 1));
+      return `
+        <figure class="exhibition-bubble" title="${escapeHTML(caption)}"
+                style="left:${position.x.toFixed(1)}%;top:${position.y.toFixed(1)}%;
+                       --bubble-size:${size}px;--bubble-duration:${duration}s;
+                       --bubble-delay:${delay}s;--bubble-drift:${drift}px">
+          <span class="exhibition-bubble-inner"><span>✦</span>
+            <img src="${escapeHTML(item.画像)}" alt="${escapeHTML(caption)}" onerror="this.remove()">
+          </span>
+          <figcaption>${escapeHTML(caption)}</figcaption>
+        </figure>`;
+    }).join("");
+}
+renderExhibition();
+
+/* zeta作品紹介を表示します。作品は SITE → zeta作品 → 作品 で増やせます */
+function renderZeta(){
+document.getElementById("zetaWorks").innerHTML = SITE.zeta作品.作品.map(work => {
+  const tags = String(work.ハッシュタグ || "").trim().split(/\s+/).filter(Boolean);
+  const link = !work.リンク || work.リンク === "#"
+    ? `<span class="zeta-link disabled">${escapeHTML(work.準備中の文字 || "リンクはあとで入れる")}</span>`
+    : `<a class="zeta-link" href="${escapeHTML(work.リンク)}" target="_blank" rel="noopener">${escapeHTML(work.リンクの文字 || "zetaで読む")}</a>`;
+  return `
+    <article class="zeta-card">
+      <div class="zeta-photo">
+        <div class="zeta-photo-frame"><span>✦</span>
+          <img src="${escapeHTML(work.画像)}" alt="${escapeHTML(work.タイトル || "zeta作品")}の画像" onerror="this.remove()">
+        </div>
+        <div class="zeta-photo-caption">${escapeHTML(work.写真の説明 || "")}</div>
+      </div>
+      <span class="zeta-stamp">zeta story</span>
+      <span class="zeta-hand">${escapeHTML(work.手書きメモ || "")}</span>
+      <h3>${escapeHTML(work.タイトル || "作品タイトルはあとで記入")}</h3>
+      <p class="zeta-synopsis">${escapeHTML(work.あらすじ || "").replace(/\n/g, "<br>")}</p>
+      ${tags.length ? `<div class="zeta-tags">${tags.map(tag => `<span>${escapeHTML(tag)}</span>`).join("")}</div>` : ""}
+      ${link}
+    </article>`;
+}).join("");
+}
+renderZeta();
+
+/* 小物イラストを表示する仕組みです。
+   追加や変更は、上の ITEMS の中だけを編集してください。 */
+const ITEM_PLACES = {
+  "トップ":"header", "キャラ一覧":"#characters",
+  "イラスト展示":"#exhibition", "zeta作品紹介":"#zeta",
+  /* 前の名前で書いてあっても、そのまま置けるようにしています */
+  "ギャラリー":"#exhibition", "作者・SNS":"#zeta",
+  "ページ全体":"main", "入口":"#gate"
+};
+const ITEM_MOTIONS = {
+  "なし":"", "ふわふわ":"motion-float", "くるくる":"motion-spin",
+  "ゆらゆら":"motion-sway", "ぴょんぴょん":"motion-bounce"
+};
+const ITEM_PLACEHOLDERS = {
+  "CD":"cd", "レコード":"record", "星":"star",
+  "ハート":"heart", "音符":"note"
+};
+function itemLength(value, fallback){
+  if(value === undefined || value === null || value === "") return fallback;
+  if(typeof value === "number") return value + "px";
+  const text = String(value).trim();
+  return /^-?\d+(\.\d+)?$/.test(text) ? text + "px" : text;
+}
+function itemAngle(value){
+  if(value === undefined || value === null || value === "") return "0deg";
+  if(typeof value === "number") return value + "deg";
+  const text = String(value).trim();
+  return /^-?\d+(\.\d+)?$/.test(text) ? text + "deg" : text;
+}
+function itemSpeed(value){
+  const speeds = {"ゆっくり":"6s", "ふつう":"3.5s", "はやい":"1.6s"};
+  if(speeds[value]) return speeds[value];
+  if(typeof value === "number") return value + "s";
+  if(typeof value === "string" && value.trim()){
+    const text = value.trim().replace("秒", "s");
+    return /^\d+(\.\d+)?$/.test(text) ? text + "s" : text;
+  }
+  return "3.5s";
+}
+function renderItems(){
+document.querySelectorAll(".item-decoration").forEach(el => el.remove());
+ITEMS.forEach(item => {
+  const placeName = item["置く場所"] || "ページ全体";
+  const target = document.querySelector(ITEM_PLACES[placeName] || "main");
+  if(!target) return;
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "item-decoration";
+  wrapper.setAttribute("aria-hidden", "true");
+  wrapper.style.setProperty("--item-x", itemLength(item["横位置"], "0px"));
+  wrapper.style.setProperty("--item-y", itemLength(item["縦位置"], "0px"));
+  wrapper.style.setProperty("--item-size", itemLength(item["大きさ"], "90px"));
+  wrapper.style.setProperty("--item-rotate", itemAngle(item["角度"]));
+  wrapper.style.setProperty("--item-speed", itemSpeed(item["速さ"]));
+  if(item["透明度"] !== undefined) wrapper.style.setProperty("--item-opacity", item["透明度"]);
+  if(placeName === "入口") wrapper.style.zIndex = "6";
+
+  const motion = document.createElement("div");
+  motion.className = "item-motion " + (ITEM_MOTIONS[item["動き"]] || "");
+  wrapper.appendChild(motion);
+
+  /* 画像がまだ無い間に出す仮の小物 */
+  let placeholder = null;
+  const placeholderName = item["仮の見た目"];
+  if(placeholderName){
+    placeholder = document.createElement("span");
+    placeholder.className = "item-placeholder " + (ITEM_PLACEHOLDERS[placeholderName] || "generic");
+    if(!ITEM_PLACEHOLDERS[placeholderName]) placeholder.textContent = "✦";
+    motion.appendChild(placeholder);
+  }
+
+  if(item["画像"]){
+    const img = document.createElement("img");
+    img.src = item["画像"];
+    img.alt = "";
+    img.onload = () => { if(placeholder) placeholder.remove(); };
+    img.onerror = () => {
+      img.remove();
+      if(!placeholder) wrapper.remove(); /* 仮の見た目も無ければ、何も出さない */
+    };
+    motion.appendChild(img);
+  } else if(!placeholder){
+    return;
+  }
+  target.appendChild(wrapper);
+});
+}
+renderItems();
+
+/* 入口：タップすると寝ているキャラが起きて、本編へ進みます */
+const gate = document.getElementById("gate");
+document.getElementById("wakeButton").addEventListener("click", () => {
+  if(gate.classList.contains("waking")) return;
+  gate.classList.add("waking"); // Zzzが消え、起きた絵と「おはよう！」が出ます
+  setTimeout(() => {
+    gate.classList.add("hide");
+    window.scrollTo({top:0, behavior:"instant"});
+  }, 1600);
+});
+
+/* =========================================================
+   編集モード：コードを触らず、画面上で文字や画像を変えられます。
+   ・開き方 … 画面の右下の小さな「編集」ボタン、
+               またはURLの最後に ?edit=1 を付けて開く
+   ・変えた内容は、その場でプレビューに反映されます。
+   ・残し方 … 「新しい index.html をダウンロード」を押して、
+               ダウンロードしたファイルをGitHubに上げ直します。
+               （ダウンロードするまで、変更は保存されません）
+   画像を選ぶと、その画像はダウンロードする index.html の中に
+   埋め込まれます。大きな画像をたくさん入れるとファイルが
+   重くなるので、画像は小さめがおすすめです。
+   ========================================================= */
+let editorDirty = false;
+const editorOpenSections = new Set(["サイトと入口"]);
+
+function editorRerender(scope){
+  editorDirty = true;
+  if(scope === "site"){ renderSiteText(); renderOverview(); renderCharacters(document.getElementById("search").value.trim()); }
+  else if(scope === "characters"){ renderOverview(); renderCharacters(document.getElementById("search").value.trim()); detail.classList.remove("open"); }
+  else if(scope === "zeta"){ renderZeta(); }
+  else if(scope === "exhibition"){ renderExhibition(); }
+  else if(scope === "items"){ renderItems(); }
+  else { renderSiteText(); renderOverview(); renderCharacters(""); renderExhibition(); renderZeta(); renderItems(); }
+}
+function editorElement(tag, className, text){
+  const el = document.createElement(tag);
+  if(className) el.className = className;
+  if(text !== undefined) el.textContent = text;
+  return el;
+}
+function editorField(parent, label, object, key, options){
+  options = options || {};
+  const wrap = editorElement("label", "editor-field");
+  wrap.appendChild(editorElement("span", "", label));
+  let input;
+  if(options.select){
+    input = editorElement("select");
+    options.select.forEach(value => {
+      const option = editorElement("option", "", value === "" ? "（仮表示なし）" : value);
+      option.value = value;
+      input.appendChild(option);
+    });
+    input.value = object[key] ?? options.select[0];
+  } else if(options.textarea){
+    input = editorElement("textarea");
+    input.value = object[key] ?? "";
+  } else {
+    input = editorElement("input");
+    input.type = options.number ? "number" : "text";
+    if(options.number) input.min = "0";
+    input.value = object[key] ?? "";
+  }
+  input.addEventListener("input", () => {
+    object[key] = options.number ? (Number(input.value) || 0) : input.value;
+    editorRerender(options.scope || "site");
+  });
+  wrap.appendChild(input);
+  parent.appendChild(wrap);
+  return input;
+}
+function editorImageField(parent, label, object, key, scope){
+  const wrap = editorElement("div", "editor-field");
+  wrap.appendChild(editorElement("span", "", label));
+  const embedded = typeof object[key] === "string" && object[key].startsWith("data:");
+  if(!embedded){
+    const pathInput = editorElement("input");
+    pathInput.type = "text";
+    pathInput.value = object[key] ?? "";
+    pathInput.placeholder = "images/ファイル名.png";
+    pathInput.addEventListener("input", () => { object[key] = pathInput.value; editorRerender(scope); });
+    wrap.appendChild(pathInput);
+  } else {
+    wrap.appendChild(editorElement("div", "editor-image-note", "選んだ画像を埋め込み中です。下から選び直すか、「画像を外す」で仮表示に戻せます。"));
+  }
+  const row = editorElement("div", "editor-image-row");
+  const fileInput = editorElement("input");
+  fileInput.type = "file";
+  fileInput.accept = "image/*";
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files && fileInput.files[0];
+    if(!file) return;
+    if(file.size > 3 * 1024 * 1024){
+      alert("この画像は大きめです。ダウンロードするファイルも重くなりますが、そのまま使えます。");
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      object[key] = String(reader.result);
+      editorRerender(scope);
+      buildEditorPanel(true);
+    };
+    reader.readAsDataURL(file);
+  });
+  row.appendChild(fileInput);
+  if(object[key]){
+    const clear = editorElement("button", "", "画像を外す");
+    clear.type = "button";
+    clear.addEventListener("click", () => {
+      object[key] = "";
+      editorRerender(scope);
+      buildEditorPanel(true);
+    });
+    row.appendChild(clear);
+  }
+  wrap.appendChild(row);
+  parent.appendChild(wrap);
+}
+function editorSection(panel, title){
+  const section = editorElement("details", "editor-section");
+  section.open = editorOpenSections.has(title);
+  section.addEventListener("toggle", () => {
+    if(section.open) editorOpenSections.add(title); else editorOpenSections.delete(title);
+  });
+  section.appendChild(editorElement("summary", "", title));
+  panel.appendChild(section);
+  return section;
+}
+function editorCard(parent, title, onDelete){
+  const card = editorElement("div", "editor-card");
+  const head = editorElement("div", "editor-card-head");
+  head.appendChild(editorElement("strong", "", title));
+  const remove = editorElement("button", "editor-delete", "削除");
+  remove.type = "button";
+  remove.addEventListener("click", () => {
+    if(confirm(title + " を削除しますか？")) onDelete();
+  });
+  head.appendChild(remove);
+  card.appendChild(head);
+  parent.appendChild(card);
+  return card;
+}
+function editorAddButton(parent, label, onAdd){
+  const button = editorElement("button", "editor-add", label);
+  button.type = "button";
+  button.addEventListener("click", onAdd);
+  parent.appendChild(button);
+  return button;
+}
+
+/* 編集後の設定が入った index.html を作ります。
+   編集エリアの SITE / CHARACTERS / EXHIBITION / ITEMS を
+   今の設定に書き換えたファイルになるので、ダウンロード後も
+   コード編集と編集モードの両方がそのまま使えます。 */
+function buildDownloadHTML(){
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelectorAll("#editorPanel, #editModeButton, .item-decoration").forEach(el => el.remove());
+  const clonedGate = clone.querySelector("#gate");
+  if(clonedGate) clonedGate.classList.remove("waking", "hide");
+  const clonedDetail = clone.querySelector("#detail");
+  if(clonedDetail){ clonedDetail.classList.remove("open"); clonedDetail.innerHTML = ""; }
+  ["characterOverview", "characterGrid", "exhibitionBubbles", "zetaWorks"].forEach(id => {
+    const el = clone.querySelector("#" + id);
+    if(el) el.innerHTML = "";
+  });
+  const clonedSearch = clone.querySelector("#search");
+  if(clonedSearch) clonedSearch.removeAttribute("value");
+  const clonedCount = clone.querySelector("#characterCount");
+  if(clonedCount) clonedCount.textContent = "";
+  /* 入口と展示中央の画像は、設定の値をそのまま書きます
+     （選んだ画像は data: の形で埋め込まれます） */
+  const imageSources = {
+    gateBackground: SITE.入口.背景の絵,
+    sleepingImage: SITE.入口.寝ている絵,
+    awakeImage: SITE.入口.起きた絵,
+    exhibitionCenterImage: (EXHIBITION.中央の等身イラスト || {}).画像
+  };
+  Object.entries(imageSources).forEach(([id, src]) => {
+    const img = clone.querySelector("#" + id);
+    if(img){
+      if(src) img.setAttribute("src", src); else img.removeAttribute("src");
+      img.removeAttribute("style");
+      img.removeAttribute("data-fallback");
+    }
+  });
+  clone.querySelectorAll("#sleepingPlaceholder, #awakePlaceholder, #exhibitionCenterPlaceholder")
+    .forEach(el => el.removeAttribute("style"));
+  const title = clone.querySelector("title");
+  if(title) title.textContent = SITE.ブラウザのタイトル || SITE.サイト名;
+
+  const script = clone.querySelector("script");
+  let scriptText = script.textContent;
+  const configs = { SITE, CHARACTERS, EXHIBITION, ITEMS };
+  Object.entries(configs).forEach(([name, value]) => {
+    const json = JSON.stringify(value, null, 2)
+      .replace(/</g, "\\u003c")
+      .replace(/\u2028/g, "\\u2028")
+      .replace(/\u2029/g, "\\u2029");
+    const pattern = new RegExp(
+      "/\\*__EDITABLE_" + name + "_START__\\*/[\\s\\S]*?/\\*__EDITABLE_" + name + "_END__\\*/"
+    );
+    scriptText = scriptText.replace(pattern, () =>
+      "/*__EDITABLE_" + name + "_START__*/\nconst " + name + " = " + json + ";\n/*__EDITABLE_" + name + "_END__*/"
+    );
+  });
+  script.textContent = scriptText;
+  return "<!doctype html>\n" + clone.outerHTML + "\n";
+}
+function downloadEditedHTML(){
+  const blob = new Blob([buildDownloadHTML()], {type: "text/html;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "index.html";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  editorDirty = false;
+  alert("新しい index.html をダウンロードしました。GitHubに上げ直すと、公開リンクに反映されます。");
+}
+
+function buildEditorPanel(keepScroll){
+  let panel = document.getElementById("editorPanel");
+  const scrollTop = panel && keepScroll ? panel.scrollTop : 0;
+  if(!panel){
+    panel = editorElement("aside", "", "");
+    panel.id = "editorPanel";
+    panel.setAttribute("aria-label", "編集モード");
+    document.body.appendChild(panel);
+  }
+  panel.innerHTML = "";
+
+  const head = editorElement("div", "editor-head");
+  head.appendChild(editorElement("h2", "", "編集モード"));
+  const downloadTop = editorElement("button", "editor-download", "新しい index.html をダウンロード");
+  downloadTop.type = "button";
+  downloadTop.addEventListener("click", downloadEditedHTML);
+  head.appendChild(downloadTop);
+  const close = editorElement("button", "editor-close", "閉じる");
+  close.type = "button";
+  close.addEventListener("click", () => panel.remove());
+  head.appendChild(close);
+  panel.appendChild(head);
+
+  panel.appendChild(editorElement("p", "editor-note",
+    "文字や画像を変えると、その場でプレビューに反映されます。変更は「新しい index.html をダウンロード」を押すまで保存されません。ダウンロードしたファイルをGitHubに上げ直すと、公開リンクに反映されます。"));
+  const actions = editorElement("div", "editor-actions");
+  const showGate = editorElement("button", "", "入口を見る");
+  showGate.type = "button";
+  showGate.addEventListener("click", () => {
+    gate.classList.remove("waking", "hide");
+    window.scrollTo({top: 0});
+  });
+  const showMain = editorElement("button", "", "本編を見る");
+  showMain.type = "button";
+  showMain.addEventListener("click", () => gate.classList.add("hide"));
+  actions.appendChild(showGate);
+  actions.appendChild(showMain);
+  panel.appendChild(actions);
+
+  /* ---- サイトと入口 ---- */
+  let section = editorSection(panel, "サイトと入口");
+  editorField(section, "サイト名", SITE, "サイト名");
+  editorField(section, "ブラウザのタイトル", SITE, "ブラウザのタイトル");
+  editorField(section, "入口の小さな見出し", SITE.入口, "小さな見出し");
+  editorField(section, "入口の見出し", SITE.入口, "見出し", {textarea: true});
+  editorField(section, "入口の案内文", SITE.入口, "案内文", {textarea: true});
+  editorField(section, "入口の小さな案内", SITE.入口, "小さな案内", {textarea: true});
+  editorField(section, "入口の手書きメモ", SITE.入口, "手書きメモ");
+  editorField(section, "タップ表示", SITE.入口, "タップ表示");
+  editorField(section, "ボタンの続き（タップ＋○○）", SITE.入口, "ボタンの続き");
+  editorField(section, "おはよう", SITE.入口, "おはよう");
+  editorImageField(section, "寝ている絵", SITE.入口, "寝ている絵", "site");
+  editorImageField(section, "起きた絵", SITE.入口, "起きた絵", "site");
+  editorImageField(section, "入口の背景の絵", SITE.入口, "背景の絵", "site");
+  editorField(section, "寝ている絵の仮表示", SITE.入口, "寝ている絵の仮表示", {textarea: true});
+  editorField(section, "起きた絵の仮表示", SITE.入口, "起きた絵の仮表示", {textarea: true});
+
+  /* ---- 見出しと紹介文 ---- */
+  section = editorSection(panel, "見出しと紹介文");
+  editorField(section, "トップの小さな見出し", SITE.トップ, "小さな見出し");
+  editorField(section, "トップの紹介文", SITE.トップ, "紹介文", {textarea: true});
+  editorField(section, "トップの手書きメモ", SITE.トップ, "手書きメモ");
+  editorField(section, "ナビ：キャラ一覧", SITE.トップ.ナビ, "キャラ一覧");
+  editorField(section, "ナビ：イラスト展示", SITE.トップ.ナビ, "イラスト展示");
+  editorField(section, "ナビ：zeta作品紹介", SITE.トップ.ナビ, "zeta作品紹介");
+  editorField(section, "キャラ一覧の小さな見出し", SITE.キャラ一覧, "小さな見出し");
+  editorField(section, "キャラ一覧の見出し", SITE.キャラ一覧, "見出し");
+  editorField(section, "キャラ一覧の紹介文", SITE.キャラ一覧, "紹介文", {textarea: true});
+  editorField(section, "一覧の題名", SITE.キャラ一覧, "一覧の題名");
+  editorField(section, "人数表示（{人数}と{枠数}が数字になります）", SITE.キャラ一覧, "人数表示");
+  editorField(section, "検索の案内", SITE.キャラ一覧, "検索の案内");
+  editorField(section, "追加予定の泡の数", SITE.キャラ一覧, "追加予定の数", {number: true});
+  editorField(section, "追加予定の小さな文字", SITE.キャラ一覧, "追加予定の小さな文字");
+  editorField(section, "追加予定の名前", SITE.キャラ一覧, "追加予定の名前");
+  editorField(section, "追加予定の説明", SITE.キャラ一覧, "追加予定の説明", {textarea: true});
+  editorField(section, "プロフィール項目の名前：誕生日", SITE.キャラ一覧.プロフィール項目, "誕生日", {scope: "characters"});
+  editorField(section, "プロフィール項目の名前：性格", SITE.キャラ一覧.プロフィール項目, "性格", {scope: "characters"});
+  editorField(section, "プロフィール項目の名前：好きなもの", SITE.キャラ一覧.プロフィール項目, "好きなもの", {scope: "characters"});
+  editorField(section, "閉じるボタン", SITE.キャラ一覧, "閉じるボタン", {scope: "characters"});
+  editorField(section, "イラスト展示の小さな見出し", SITE.イラスト展示, "小さな見出し");
+  editorField(section, "イラスト展示の見出し", SITE.イラスト展示, "見出し");
+  editorField(section, "イラスト展示の紹介文", SITE.イラスト展示, "紹介文", {textarea: true});
+  editorField(section, "イラスト展示の小さな案内", SITE.イラスト展示, "小さな案内", {textarea: true});
+  editorField(section, "zeta作品の小さな見出し", SITE.zeta作品, "小さな見出し");
+  editorField(section, "zeta作品の見出し", SITE.zeta作品, "見出し");
+  editorField(section, "zeta作品の紹介文", SITE.zeta作品, "紹介文", {textarea: true});
+  editorField(section, "フッターの小さな文字", SITE.フッター, "小さな文字");
+
+  /* ---- キャラクター ---- */
+  section = editorSection(panel, "キャラクター");
+  CHARACTERS.forEach((character, index) => {
+    const card = editorCard(section, character.名前 || ("キャラ " + (index + 1)), () => {
+      CHARACTERS.splice(index, 1);
+      editorRerender("characters");
+      buildEditorPanel(true);
+    });
+    editorField(card, "番号", character, "番号", {scope: "characters"});
+    editorField(card, "名前", character, "名前", {scope: "characters"});
+    editorImageField(card, "画像", character, "画像", "characters");
+    editorField(card, "ひとこと", character, "ひとこと", {scope: "characters", textarea: true});
+    editorField(card, "誕生日", character, "誕生日", {scope: "characters"});
+    editorField(card, "性格", character, "性格", {scope: "characters"});
+    editorField(card, "好きなもの", character, "好きなもの", {scope: "characters"});
+    editorField(card, "紹介文", character, "紹介文", {scope: "characters", textarea: true});
+  });
+  editorAddButton(section, "＋ キャラを追加", () => {
+    CHARACTERS.push({
+      番号: "No." + String(CHARACTERS.length + 1).padStart(2, "0"),
+      名前: "新しいキャラ",
+      画像: "",
+      ひとこと: "プロフィールはあとで記入します。",
+      誕生日: "あとで記入",
+      性格: "あとで記入",
+      好きなもの: "あとで記入",
+      紹介文: "紹介文をここに書けます。"
+    });
+    editorOpenSections.add("キャラクター");
+    editorRerender("characters");
+    buildEditorPanel(true);
+  });
+
+  /* ---- zeta作品 ---- */
+  section = editorSection(panel, "zeta作品");
+  SITE.zeta作品.作品.forEach((work, index) => {
+    const card = editorCard(section, work.タイトル || ("作品 " + (index + 1)), () => {
+      SITE.zeta作品.作品.splice(index, 1);
+      editorRerender("zeta");
+      buildEditorPanel(true);
+    });
+    editorField(card, "タイトル", work, "タイトル", {scope: "zeta"});
+    editorField(card, "あらすじ", work, "あらすじ", {scope: "zeta", textarea: true});
+    editorField(card, "ハッシュタグ（スペースで区切ります）", work, "ハッシュタグ", {scope: "zeta"});
+    editorImageField(card, "画像", work, "画像", "zeta");
+    editorField(card, "写真の説明", work, "写真の説明", {scope: "zeta"});
+    editorField(card, "手書きメモ", work, "手書きメモ", {scope: "zeta"});
+    editorField(card, "リンク（# のままだと準備中表示）", work, "リンク", {scope: "zeta"});
+    editorField(card, "リンクの文字", work, "リンクの文字", {scope: "zeta"});
+    editorField(card, "準備中の文字", work, "準備中の文字", {scope: "zeta"});
+  });
+  editorAddButton(section, "＋ 作品を追加", () => {
+    SITE.zeta作品.作品.push({
+      タイトル: "作品タイトルはあとで記入",
+      あらすじ: "あらすじはあとで記入します。",
+      ハッシュタグ: "#あとで記入",
+      画像: "",
+      写真の説明: "作品画像はあとで追加",
+      手書きメモ: "",
+      リンク: "#",
+      リンクの文字: "zetaで読む",
+      準備中の文字: "リンクはあとで入れる"
+    });
+    editorOpenSections.add("zeta作品");
+    editorRerender("zeta");
+    buildEditorPanel(true);
+  });
+
+  /* ---- イラスト展示 ---- */
+  section = editorSection(panel, "イラスト展示");
+  if(!EXHIBITION.中央の等身イラスト) EXHIBITION.中央の等身イラスト = {名前: "中央のキャラ", 画像: "", 説明: "等身イラストは\nあとで追加"};
+  if(!Array.isArray(EXHIBITION.イラスト)) EXHIBITION.イラスト = [];
+  const center = EXHIBITION.中央の等身イラスト;
+  const centerCard = editorElement("div", "editor-card");
+  const centerHead = editorElement("div", "editor-card-head");
+  centerHead.appendChild(editorElement("strong", "", "中央の等身イラスト"));
+  centerCard.appendChild(centerHead);
+  section.appendChild(centerCard);
+  editorField(centerCard, "名前", center, "名前", {scope: "exhibition"});
+  editorImageField(centerCard, "等身イラスト", center, "画像", "exhibition");
+  editorField(centerCard, "仮表示の説明", center, "説明", {scope: "exhibition", textarea: true});
+  EXHIBITION.イラスト.forEach((item, index) => {
+    const card = editorCard(section, item.説明 || ("泡のイラスト " + (index + 1)), () => {
+      EXHIBITION.イラスト.splice(index, 1);
+      editorRerender("exhibition");
+      buildEditorPanel(true);
+    });
+    editorImageField(card, "泡の中の画像", item, "画像", "exhibition");
+    editorField(card, "説明", item, "説明", {scope: "exhibition"});
+  });
+  editorAddButton(section, "＋ 泡のイラストを追加", () => {
+    EXHIBITION.イラスト.push({画像: "", 説明: "展示イラスト " + (EXHIBITION.イラスト.length + 1)});
+    editorOpenSections.add("イラスト展示");
+    editorRerender("exhibition");
+    buildEditorPanel(true);
+  });
+  const multiWrap = editorElement("div", "editor-field");
+  multiWrap.appendChild(editorElement("span", "", "画像をまとめて選んで泡に追加"));
+  const multiInput = editorElement("input");
+  multiInput.type = "file";
+  multiInput.accept = "image/*";
+  multiInput.multiple = true;
+  multiInput.addEventListener("change", () => {
+    const files = Array.from(multiInput.files || []);
+    let remaining = files.length;
+    if(!remaining) return;
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        EXHIBITION.イラスト.push({
+          画像: String(reader.result),
+          説明: file.name.replace(/\.[^.]+$/, "")
+        });
+        remaining -= 1;
+        if(remaining === 0){
+          editorOpenSections.add("イラスト展示");
+          editorRerender("exhibition");
+          buildEditorPanel(true);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+  multiWrap.appendChild(multiInput);
+  section.appendChild(multiWrap);
+
+  /* ---- 小物 ---- */
+  section = editorSection(panel, "小物");
+  ITEMS.forEach((item, index) => {
+    const card = editorCard(section, item.名前 || ("小物 " + (index + 1)), () => {
+      ITEMS.splice(index, 1);
+      editorRerender("items");
+      buildEditorPanel(true);
+    });
+    editorField(card, "名前（画面には出ません）", item, "名前", {scope: "items"});
+    editorImageField(card, "画像", item, "画像", "items");
+    editorField(card, "仮の見た目", item, "仮の見た目", {scope: "items", select: ["", "CD", "レコード", "星", "ハート", "音符"]});
+    editorField(card, "置く場所", item, "置く場所", {scope: "items", select: ["トップ", "キャラ一覧", "イラスト展示", "zeta作品紹介", "ページ全体", "入口"]});
+    editorField(card, "横位置（例 84%）", item, "横位置", {scope: "items"});
+    editorField(card, "縦位置（例 120px）", item, "縦位置", {scope: "items"});
+    editorField(card, "大きさ（例 90px）", item, "大きさ", {scope: "items"});
+    editorField(card, "角度（例 8deg）", item, "角度", {scope: "items"});
+    editorField(card, "動き", item, "動き", {scope: "items", select: ["なし", "ふわふわ", "くるくる", "ゆらゆら", "ぴょんぴょん"]});
+    editorField(card, "速さ（ゆっくり／ふつう／はやい、または秒数）", item, "速さ", {scope: "items"});
+  });
+  editorAddButton(section, "＋ 小物を追加", () => {
+    ITEMS.push({
+      名前: "新しい小物", 画像: "", 仮の見た目: "星", 置く場所: "トップ",
+      横位置: "80%", 縦位置: "60px", 大きさ: "80px", 角度: "0deg",
+      動き: "ふわふわ", 速さ: "ふつう"
+    });
+    editorOpenSections.add("小物");
+    editorRerender("items");
+    buildEditorPanel(true);
+  });
+
+  const foot = editorElement("div", "editor-foot");
+  const downloadBottom = editorElement("button", "editor-download", "新しい index.html をダウンロード");
+  downloadBottom.type = "button";
+  downloadBottom.addEventListener("click", downloadEditedHTML);
+  foot.appendChild(downloadBottom);
+  foot.appendChild(editorElement("p", "",
+    "ダウンロードした index.html をGitHubの同名ファイルに上書きアップロードすると、公開リンクに反映されます。選んだ画像はファイルの中に埋め込まれるので、大きな画像をたくさん入れるとファイルが重くなります。"));
+  panel.appendChild(foot);
+
+  panel.scrollTop = scrollTop;
+  return panel;
+}
+
+/* 小さな「編集」ボタンと、?edit=1 での自動オープン */
+const editModeButton = editorElement("button", "", "編集");
+editModeButton.id = "editModeButton";
+editModeButton.type = "button";
+editModeButton.setAttribute("aria-label", "編集モードを開く");
+editModeButton.addEventListener("click", () => buildEditorPanel(false));
+document.body.appendChild(editModeButton);
+if(new URLSearchParams(location.search).get("edit") === "1" || location.hash === "#edit"){
+  buildEditorPanel(false);
+}
+window.addEventListener("beforeunload", event => {
+  if(editorDirty){ event.preventDefault(); event.returnValue = ""; }
+});
+</script>
+</body>
+</html>
